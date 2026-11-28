@@ -18,6 +18,12 @@ type BackendCapacity struct {
 	Flags          int64
 }
 
+type BackendOrphanStripe struct {
+	BackendName string
+	StripeID    int16
+	Bytes       int64
+}
+
 type BackendQuota struct {
 	BackendName string
 	BytesLimit  int64

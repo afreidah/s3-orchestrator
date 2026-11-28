@@ -271,6 +271,57 @@ CREATE TABLE IF NOT EXISTS cleanup_dlq (
 CREATE INDEX IF NOT EXISTS idx_cleanup_dlq_backend_storage_key
     ON cleanup_dlq(backend_name, storage_key, size_bytes);
 
+-- A backend's orphan bytes: the sum of its cleanup_queue and cleanup_dlq rows,
+-- kept by the triggers below as rows are inserted, updated and deleted. SQLite
+-- has one writer, so each total stays on stripe zero; the stripe column keeps
+-- the table the shape Postgres gives it.
+CREATE TABLE IF NOT EXISTS backend_orphan_stripes (
+    backend_name TEXT    NOT NULL REFERENCES backend_quotas(backend_name) ON DELETE CASCADE,
+    stripe_id    INTEGER NOT NULL,
+    bytes        INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (backend_name, stripe_id)
+);
+
+CREATE TRIGGER IF NOT EXISTS cleanup_queue_orphans_insert AFTER INSERT ON cleanup_queue
+BEGIN
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (NEW.backend_name, 0, NEW.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+END;
+
+CREATE TRIGGER IF NOT EXISTS cleanup_queue_orphans_delete AFTER DELETE ON cleanup_queue
+BEGIN
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (OLD.backend_name, 0, -OLD.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+END;
+
+CREATE TRIGGER IF NOT EXISTS cleanup_queue_orphans_update AFTER UPDATE OF backend_name, size_bytes ON cleanup_queue
+BEGIN
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (OLD.backend_name, 0, -OLD.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (NEW.backend_name, 0, NEW.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+END;
+
+CREATE TRIGGER IF NOT EXISTS cleanup_dlq_orphans_insert AFTER INSERT ON cleanup_dlq
+BEGIN
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (NEW.backend_name, 0, NEW.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+END;
+
+CREATE TRIGGER IF NOT EXISTS cleanup_dlq_orphans_delete AFTER DELETE ON cleanup_dlq
+BEGIN
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (OLD.backend_name, 0, -OLD.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+END;
+
+CREATE TRIGGER IF NOT EXISTS cleanup_dlq_orphans_update AFTER UPDATE OF backend_name, size_bytes ON cleanup_dlq
+BEGIN
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (OLD.backend_name, 0, -OLD.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+    INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (NEW.backend_name, 0, NEW.size_bytes)
+    ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes;
+END;
+
 -- Durable webhook notification delivery queue.
 CREATE TABLE IF NOT EXISTS notification_outbox (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -423,12 +474,12 @@ CREATE VIEW IF NOT EXISTS backend_capacity AS
 SELECT q.backend_name,
        q.bytes_limit,
        MAX(0, COALESCE(s.bytes_used, 0)) AS bytes_used,
-       COALESCE(o.orphan_bytes, 0) AS orphan_bytes,
+       MAX(0, COALESCE(o.orphan_bytes, 0)) AS orphan_bytes,
        COALESCE(m.inflight, 0) + COALESCE(p.inflight, 0) AS inflight_bytes,
        CASE WHEN q.bytes_limit = 0 THEN NULL
             ELSE q.bytes_limit
                  - MAX(0, COALESCE(s.bytes_used, 0))
-                 - COALESCE(o.orphan_bytes, 0)
+                 - MAX(0, COALESCE(o.orphan_bytes, 0))
                  - COALESCE(m.inflight, 0)
                  - COALESCE(p.inflight, 0)
        END AS available_bytes,
@@ -440,12 +491,8 @@ LEFT JOIN (
     GROUP BY backend_name
 ) s ON s.backend_name = q.backend_name
 LEFT JOIN (
-    SELECT backend_name, SUM(size_bytes) AS orphan_bytes
-    FROM (
-        SELECT backend_name, size_bytes FROM cleanup_queue
-        UNION ALL
-        SELECT backend_name, size_bytes FROM cleanup_dlq
-    )
+    SELECT backend_name, SUM(bytes) AS orphan_bytes
+    FROM backend_orphan_stripes
     GROUP BY backend_name
 ) o ON o.backend_name = q.backend_name
 LEFT JOIN (
@@ -462,4 +509,4 @@ LEFT JOIN (
 LEFT JOIN backend_states st ON st.backend_name = q.backend_name;
 
 -- Stamp the schema version after all tables and indexes are created.
-INSERT INTO schema_version (version) VALUES (38);
+INSERT INTO schema_version (version) VALUES (39);

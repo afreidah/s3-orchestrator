@@ -6,7 +6,8 @@
 -- sqlc-input definitions for cleanup_queue and cleanup_dlq operations: the
 -- insert every copy-removing transaction makes, the claim and retry lifecycle,
 -- and the move-to-DLQ flow that graduates exhausted rows. A backend's orphan
--- bytes are the sum of its rows here, read through backend_capacity.
+-- bytes are the sum of its rows here, which triggers keep in
+-- backend_orphan_stripes as the rows change.
 -- -----------------------------------------------------------------------------
 
 -- name: InsertCleanup :many

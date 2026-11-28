@@ -6,9 +6,10 @@
 // Author: Alex Freidah
 //
 // The helper the plan-shape tests share, and the check that backend_capacity's
-// per-backend sums run from the covering indexes. A sum that drops back to
-// reading the table shows up nowhere else as a failure, only as a slower
-// admission check on every write.
+// in-flight sum runs from its covering index and its orphan bytes from the
+// stripes. A plan that drops back to reading the table, or to the cleanup rows,
+// shows up nowhere else as a failure, only as a slower admission check on
+// every write.
 // -------------------------------------------------------------------------------
 
 package postgres
@@ -56,12 +57,13 @@ func explainPlan(ctx context.Context, t *testing.T, q planQuerier, options, quer
 // be removed without touching what other tests wrote.
 const capacityPlanBackend = "capacity-plan"
 
-// TestBackendCapacity_SumsFromCoveringIndexes seeds queued, dead-lettered and
-// in-flight rows for one backend and asserts the view's three sums read only
-// their covering indexes. Sequential scans are disabled because on a test-sized
-// table they are genuinely cheaper; what matters is that the indexes can serve
-// the sums without the table, which a size_bytes missing from them would undo.
-func TestBackendCapacity_SumsFromCoveringIndexes(t *testing.T) {
+// TestBackendCapacity_ReadsIndexesAndStripes seeds queued, dead-lettered and
+// in-flight rows for one backend and asserts the view's in-flight sum reads
+// only its covering index and its orphan bytes read neither cleanup table.
+// Sequential scans are disabled because on a test-sized table they are
+// genuinely cheaper; what matters is that the index can serve the sum without
+// the table, which a size_bytes missing from it would undo.
+func TestBackendCapacity_ReadsIndexesAndStripes(t *testing.T) {
 	s := adapterPgStore(t)
 	ctx := context.Background()
 	seedCapacityRows(ctx, t, s, 2000)
@@ -80,13 +82,13 @@ func TestBackendCapacity_SumsFromCoveringIndexes(t *testing.T) {
 
 	plan := explainPlan(ctx, t, conn.Conn(), "COSTS OFF",
 		`SELECT orphan_bytes, inflight_bytes FROM backend_capacity WHERE backend_name = $1`, capacityPlanBackend)
-	for _, index := range []string{
-		"idx_cleanup_queue_backend_storage_key",
-		"idx_cleanup_dlq_backend_storage_key",
-		"idx_pending_objects_backend_storage_key",
-	} {
-		if !strings.Contains(plan, "Index Only Scan using "+index) {
-			t.Errorf("the capacity sum does not run from %s alone; size_bytes is missing from it.\n%s", index, plan)
+	const index = "idx_pending_objects_backend_storage_key"
+	if !strings.Contains(plan, "Index Only Scan using "+index) {
+		t.Errorf("the in-flight sum does not run from %s alone; size_bytes is missing from it.\n%s", index, plan)
+	}
+	for _, table := range []string{"cleanup_queue", "cleanup_dlq"} {
+		if strings.Contains(plan, table) {
+			t.Errorf("backend_capacity reads %s; orphan bytes come from backend_orphan_stripes.\n%s", table, plan)
 		}
 	}
 }

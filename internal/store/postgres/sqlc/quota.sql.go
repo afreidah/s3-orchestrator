@@ -212,6 +212,17 @@ func (q *Queries) LockBackendsForClaim(ctx context.Context, arg LockBackendsForC
 	return err
 }
 
+const reconcileOrphanStripes = `-- name: ReconcileOrphanStripes :exec
+SELECT reconcile_orphan_stripes()
+`
+
+// Brings each backend's orphan total to the cleanup rows it counts, with the
+// function its migration filled the stripes with.
+func (q *Queries) ReconcileOrphanStripes(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, reconcileOrphanStripes)
+	return err
+}
+
 const reconcileUsage = `-- name: ReconcileUsage :many
 WITH ledger AS (
     SELECT backend_name, form, managed, COUNT(*) AS copies, SUM(size_bytes) AS stored_bytes,
@@ -311,7 +322,8 @@ type UpsertQuotaLimitParams struct {
 // backend_quota_stripes, which holds the ledger's figures split across rows so
 // concurrent writers do not contend on one, and by the stored form and managed
 // flag of the copies each row counts. Orphan bytes are read from
-// backend_capacity, which sums the cleanup rows still to delete.
+// backend_capacity, which sums backend_orphan_stripes, the total triggers keep
+// over the cleanup rows still to delete.
 //
 // A figure is always a sum over rows, never a single row, and the clamp at zero
 // belongs on that sum: a row is signed and may sit negative while the total is

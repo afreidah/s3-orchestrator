@@ -7,7 +7,8 @@
 -- backend_quota_stripes, which holds the ledger's figures split across rows so
 -- concurrent writers do not contend on one, and by the stored form and managed
 -- flag of the copies each row counts. Orphan bytes are read from
--- backend_capacity, which sums the cleanup rows still to delete.
+-- backend_capacity, which sums backend_orphan_stripes, the total triggers keep
+-- over the cleanup rows still to delete.
 --
 -- A figure is always a sum over rows, never a single row, and the clamp at zero
 -- belongs on that sum: a row is signed and may sit negative while the total is
@@ -65,6 +66,11 @@ HAVING SUM(copies) <> 0;
 SELECT backend_name, COUNT(*) AS upload_count
 FROM multipart_uploads
 GROUP BY backend_name;
+
+-- name: ReconcileOrphanStripes :exec
+-- Brings each backend's orphan total to the cleanup rows it counts, with the
+-- function its migration filled the stripes with.
+SELECT reconcile_orphan_stripes();
 
 -- name: ReconcileUsage :many
 -- Brings every counter to what the ledger's copies hold, by backend, stored

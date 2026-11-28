@@ -22,6 +22,7 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"sync/atomic"
 	"testing"
 
@@ -34,12 +35,19 @@ import (
 // -------------------------------------------------------------------------
 
 // The backends the benchmarks charge, kept apart from the ones the tests seed
-// so a benchmark's bytes never move a total a test asserts on.
+// so a benchmark's bytes never move a total a test asserts on. The two
+// backlog backends take a replicated write's two copies.
 const (
-	benchChargeBackend = "bench-charge"
-	benchClaimBackend  = "bench-claim"
-	benchFullBackend   = "bench-full"
+	benchChargeBackend   = "bench-charge"
+	benchClaimBackend    = "bench-claim"
+	benchFullBackend     = "bench-full"
+	benchBacklogBackendA = "bench-backlog-a"
+	benchBacklogBackendB = "bench-backlog-b"
 )
+
+// benchClaimWorkers is how many writers claim at once in the backlog
+// benchmark, whatever the machine's core count.
+const benchClaimWorkers = 32
 
 // benchObjectSize is the per-operation charge. Small enough that neither
 // benchmark can exhaust its backend's ceiling within a run.
@@ -60,7 +68,7 @@ func benchQuotaStore(b *testing.B) *Store {
 	s := adapterPgStore(b)
 	ctx := b.Context()
 
-	for _, backend := range []string{benchChargeBackend, benchClaimBackend, benchFullBackend} {
+	for _, backend := range []string{benchChargeBackend, benchClaimBackend, benchFullBackend, benchBacklogBackendA, benchBacklogBackendB} {
 		if err := s.DeleteBackendData(ctx, backend); err != nil {
 			b.Fatalf("DeleteBackendData(%s): %v", backend, err)
 		}
@@ -70,6 +78,8 @@ func benchQuotaStore(b *testing.B) *Store {
 		{Name: benchChargeBackend, QuotaBytes: 1 << 50},
 		{Name: benchClaimBackend, QuotaBytes: 1 << 50},
 		{Name: benchFullBackend, QuotaBytes: 1},
+		{Name: benchBacklogBackendA, QuotaBytes: 1 << 50},
+		{Name: benchBacklogBackendB, QuotaBytes: 1 << 50},
 	})
 	if err != nil {
 		b.Fatalf("SyncQuotaLimits: %v", err)
@@ -198,4 +208,88 @@ func BenchmarkQuotaClaim_AtCeiling(b *testing.B) {
 			}
 		}
 	})
+}
+
+// BenchmarkQuotaClaim_CleanupBacklog measures the two-copy claim a replicated
+// write makes on two capped backends as their cleanup backlog grows, half of
+// each backend's rows queued and half dead-lettered. The claim reads each
+// backend's room while holding both backends' locks, so whatever that read
+// costs is paid one claim at a time.
+//
+// Claim and release are timed as a pair, as in BenchmarkQuotaClaim_HasRoom.
+func BenchmarkQuotaClaim_CleanupBacklog(b *testing.B) {
+	s := benchQuotaStore(b)
+	ctx := b.Context()
+	ranked := []string{benchBacklogBackendA, benchBacklogBackendB}
+
+	for _, rows := range []int{0, 5000, 50000} {
+		b.Run(fmt.Sprintf("rows=%d", rows), func(b *testing.B) {
+			seedCleanupBacklog(b, s, rows, ranked...)
+			var goroutines atomic.Int64
+			b.SetParallelism((benchClaimWorkers + runtime.GOMAXPROCS(0) - 1) / runtime.GOMAXPROCS(0))
+			b.ResetTimer()
+			b.RunParallel(func(pb *testing.PB) {
+				g := goroutines.Add(1)
+				for i := 0; pb.Next(); i++ {
+					if err := claimCopiesAndRelease(ctx, s, ranked, fmt.Sprintf("bench-backlog-%d-%d", g, i)); err != nil {
+						b.Error(err)
+						return
+					}
+				}
+			})
+		})
+	}
+}
+
+// claimCopiesAndRelease claims one copy of a write on each ranked backend and
+// releases the intents again, the pair a completing write pays for.
+func claimCopiesAndRelease(ctx context.Context, s *Store, ranked []string, id string) error {
+	intents := make([]*core.PendingObject, len(ranked))
+	for i := range ranked {
+		intents[i] = benchPendingObject(fmt.Sprintf("%s-%d", id, i), "")
+	}
+	claims, err := s.ClaimPendingCopies(ctx, intents, ranked, core.AcceptForWrite)
+	if err != nil {
+		return fmt.Errorf("ClaimPendingCopies: %w", err)
+	}
+	if len(claims.Claimed) != len(intents) {
+		return fmt.Errorf("claimed %d copies, want %d", len(claims.Claimed), len(intents))
+	}
+	for _, p := range claims.Claimed {
+		if err := s.direct().DeletePending(ctx, p.IntentID); err != nil {
+			return fmt.Errorf("DeletePending: %w", err)
+		}
+	}
+	return nil
+}
+
+// seedCleanupBacklog replaces each backend's cleanup rows with rows of them,
+// half queued and half dead-lettered, and vacuums both tables so they are read
+// the way a settled deployment's would be.
+func seedCleanupBacklog(b *testing.B, s *Store, rows int, backends ...string) {
+	b.Helper()
+	ctx := b.Context()
+	queued := rows / 2
+	for _, backend := range backends {
+		for _, step := range []struct {
+			sql  string
+			args []any
+		}{
+			{`DELETE FROM cleanup_queue WHERE backend_name = $1`, []any{backend}},
+			{`DELETE FROM cleanup_dlq WHERE backend_name = $1`, []any{backend}},
+			{`INSERT INTO cleanup_queue (backend_name, object_key, storage_key, reason, size_bytes)
+			  SELECT $1, 'backlog/' || n, 'backlog/' || n, 'overwrite', 1024 FROM generate_series(1, $2::int) n`,
+				[]any{backend, queued}},
+			{`INSERT INTO cleanup_dlq (original_id, backend_name, object_key, storage_key, reason, size_bytes, attempts, first_enqueued_at)
+			  SELECT n, $1, 'dead/' || n, 'dead/' || n, 'overwrite', 1024, 10, NOW() FROM generate_series(1, $2::int) n`,
+				[]any{backend, rows - queued}},
+		} {
+			if _, err := s.pool.Exec(ctx, step.sql, step.args...); err != nil {
+				b.Fatalf("seed %s backlog: %v", backend, err)
+			}
+		}
+	}
+	if _, err := s.pool.Exec(ctx, `VACUUM ANALYZE cleanup_queue, cleanup_dlq`); err != nil {
+		b.Fatalf("vacuum the backlog: %v", err)
+	}
 }

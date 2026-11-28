@@ -314,7 +314,8 @@ func TestStoreInt_CompleteCleanupItems_EmptyIsNoOp(t *testing.T) {
 // TestStoreInt_OrphanBytes_DerivedFromQueueAndDLQ asserts a backend's orphan
 // bytes are the sum of its queued and dead-lettered rows in backend_capacity
 // and GetQuotaStats alike, that they count against the bytes the backend has
-// available, and that a retired row stops counting.
+// available, and that they follow the rows through retirement, requeue and a
+// sweep.
 func TestStoreInt_OrphanBytes_DerivedFromQueueAndDLQ(t *testing.T) {
 	s := adapterPgStore(t)
 	ctx := context.Background()
@@ -338,6 +339,130 @@ func TestStoreInt_OrphanBytes_DerivedFromQueueAndDLQ(t *testing.T) {
 		t.Fatalf("CompleteCleanupItems: %v", err)
 	}
 	assertOrphanBytes(t, s, backend, 40)
+
+	if n, err := s.RequeueCleanupDLQ(ctx, backend); err != nil || n != 1 {
+		t.Fatalf("RequeueCleanupDLQ = %d, %v; want 1", n, err)
+	}
+	assertOrphanBytes(t, s, backend, 40)
+	if n, err := s.SweepStaleCleanupQueueRows(ctx, dead.StorageKey, backend); err != nil || n != 1 {
+		t.Fatalf("SweepStaleCleanupQueueRows = %d, %v; want 1", n, err)
+	}
+	assertOrphanBytes(t, s, backend, 0)
+}
+
+// TestStoreInt_OrphanBytes_FollowRowUpdates asserts an update that resizes a
+// queued or dead-lettered row, or moves it to another backend, moves its bytes
+// in the orphan totals with it.
+func TestStoreInt_OrphanBytes_FollowRowUpdates(t *testing.T) {
+	s := adapterPgStore(t)
+	ctx := context.Background()
+	from, to := uniqueKey(t, "from"), uniqueKey(t, "to")
+	if err := s.SyncQuotaLimits(ctx, []config.BackendConfig{{Name: from}, {Name: to}}); err != nil {
+		t.Fatalf("SyncQuotaLimits: %v", err)
+	}
+	queueCleanup(t, s, cleanupOf(from, uniqueKey(t, "queued"), "test", 100))
+	dead := queueCleanup(t, s, cleanupOf(from, uniqueKey(t, "dead"), "test", 100))
+	if moved, err := s.MoveCleanupToDLQ(ctx, &dead, "gave up"); err != nil || !moved {
+		t.Fatalf("MoveCleanupToDLQ = %v, %v", moved, err)
+	}
+	defer func() {
+		for _, table := range []string{"cleanup_queue", "cleanup_dlq"} {
+			_, _ = s.pool.Exec(ctx, `DELETE FROM `+table+` WHERE backend_name = ANY($1)`, []string{from, to})
+		}
+	}()
+
+	for _, step := range []struct {
+		update   string
+		args     []any
+		from, to int64
+	}{
+		{`UPDATE cleanup_queue SET size_bytes = 150 WHERE backend_name = $1`, []any{from}, 250, 0},
+		{`UPDATE cleanup_dlq SET size_bytes = 150 WHERE backend_name = $1`, []any{from}, 300, 0},
+		{`UPDATE cleanup_queue SET backend_name = $2 WHERE backend_name = $1`, []any{from, to}, 150, 150},
+		{`UPDATE cleanup_dlq SET backend_name = $2 WHERE backend_name = $1`, []any{from, to}, 0, 300},
+	} {
+		if _, err := s.pool.Exec(ctx, step.update, step.args...); err != nil {
+			t.Fatalf("%s: %v", step.update, err)
+		}
+		assertOrphanBytes(t, s, from, step.from)
+		assertOrphanBytes(t, s, to, step.to)
+	}
+}
+
+// TestStoreInt_OrphanBytes_ExactUnderConcurrentWrites asserts concurrent
+// inserts and retirements on one backend leave its orphan total equal to its
+// rows, whichever stripes the writers' connections land on.
+func TestStoreInt_OrphanBytes_ExactUnderConcurrentWrites(t *testing.T) {
+	s := adapterPgStore(t)
+	ctx := context.Background()
+	backend := uniqueKey(t, "backend")
+	if err := s.SyncQuotaLimits(ctx, []config.BackendConfig{{Name: backend}}); err != nil {
+		t.Fatalf("SyncQuotaLimits: %v", err)
+	}
+	defer func() { _, _ = s.pool.Exec(ctx, `DELETE FROM cleanup_queue WHERE backend_name = $1`, backend) }()
+
+	const writers, rows, size = 8, 24, 10
+	var wg sync.WaitGroup
+	errs := make(chan error, writers)
+	for w := range writers {
+		wg.Go(func() {
+			for i := range rows {
+				items, err := s.direct().InsertCleanup(ctx, cleanupOf(backend, fmt.Sprintf("%s/%d-%d", backend, w, i), "test", size))
+				if err == nil && i%2 == 0 {
+					_, err = s.CompleteCleanupItems(ctx, items)
+				}
+				if err != nil {
+					errs <- err
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("cleanup write: %v", err)
+	}
+	assertOrphanBytes(t, s, backend, writers*rows/2*size)
+}
+
+// TestStoreInt_ReconcileUsage_RepairsOrphanStripes asserts the usage reconcile
+// brings each backend's orphan total back to its cleanup rows after the
+// stripes were changed behind the triggers' back.
+func TestStoreInt_ReconcileUsage_RepairsOrphanStripes(t *testing.T) {
+	s := adapterPgStore(t)
+	ctx := context.Background()
+	queued, empty := uniqueKey(t, "queued"), uniqueKey(t, "empty")
+	if err := s.SyncQuotaLimits(ctx, []config.BackendConfig{{Name: queued}, {Name: empty}}); err != nil {
+		t.Fatalf("SyncQuotaLimits: %v", err)
+	}
+	item := queueCleanup(t, s, cleanupOf(queued, uniqueKey(t, "drift"), "test", 100))
+	defer dropCleanupRows(t, s, item.ID)
+
+	// No trigger writes stripe 16, so the skew cannot collide with their rows.
+	if _, err := s.pool.Exec(ctx,
+		`INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES ($1, 16, 500), ($2, 16, 70)`,
+		queued, empty); err != nil {
+		t.Fatalf("skew the stripes: %v", err)
+	}
+	assertOrphanBytes(t, s, queued, 600)
+
+	if _, err := s.ReconcileUsage(ctx); err != nil {
+		t.Fatalf("ReconcileUsage: %v", err)
+	}
+	assertOrphanBytes(t, s, queued, 100)
+	assertOrphanBytes(t, s, empty, 0)
+}
+
+// TestStoreInt_ReconcileUsage_OrphanRepairFailureSurfaces verifies a failure
+// repairing the orphan totals is returned rather than reported as no drift.
+func TestStoreInt_ReconcileUsage_OrphanRepairFailureSurfaces(t *testing.T) {
+	s := adapterPgStore(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if drift, err := s.ReconcileUsage(ctx); err == nil {
+		t.Errorf("ReconcileUsage = %v, nil; want the orphan repair's error", drift)
+	}
 }
 
 // TestStoreInt_SweepStaleCleanupQueueRows_ByPath asserts a sweep removes every

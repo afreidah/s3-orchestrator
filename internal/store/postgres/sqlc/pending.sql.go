@@ -173,8 +173,8 @@ FROM backend_quotas q
 LEFT JOIN backend_states st ON st.backend_name = q.backend_name
 WHERE q.backend_name = $4::text
   AND (COALESCE(st.flags, 0)::bigint & ~($20::bigint)) = 0
-  -- The sums behind available_bytes grow with the cleanup backlog, so a backend
-  -- with no ceiling never reaches them.
+  -- The sums behind available_bytes grow with the writes in flight, so a
+  -- backend with no ceiling never reaches them.
   AND (q.bytes_limit = 0
        OR (SELECT c.available_bytes FROM backend_capacity c
            WHERE c.backend_name = $4::text) >= $5::bigint)

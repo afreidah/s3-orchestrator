@@ -97,19 +97,19 @@ func claimPlan(ctx context.Context, t *testing.T, s *Store, backend string) []st
 	return plan
 }
 
-// claimSumsRan reports whether a claim on backend executed the read of the
-// cleanup rows behind the room sums.
+// claimSumsRan reports whether a claim on backend executed the room sums,
+// marked by their read of the orphan stripes.
 func claimSumsRan(ctx context.Context, t *testing.T, s *Store, backend string) bool {
 	t.Helper()
 	found, ran := false, false
 	for _, line := range claimPlan(ctx, t, s, backend) {
-		if strings.Contains(line, "cleanup_queue") {
+		if strings.Contains(line, "backend_orphan_stripes") {
 			found = true
 			ran = ran || !strings.Contains(line, "never executed")
 		}
 	}
 	if !found {
-		t.Fatalf("no read of cleanup_queue in the plan for %s", backend)
+		t.Fatalf("no read of backend_orphan_stripes in the plan for %s", backend)
 	}
 	return ran
 }
@@ -166,8 +166,8 @@ func awaitLockTaken(ctx context.Context, t *testing.T, s *Store, form int, name 
 }
 
 // TestClaims_ReadTheSumsOnlyUnderACeiling verifies a claim on an unlimited
-// backend never runs the room sums, whose cost grows with the cleanup backlog,
-// while a claim on a backend with a ceiling does.
+// backend never runs the room sums, whose cost grows with the writes in
+// flight, while a claim on a backend with a ceiling does.
 func TestClaims_ReadTheSumsOnlyUnderACeiling(t *testing.T) {
 	const capped, unlimited = "claim-sums-capped", "claim-sums-unlimited"
 	ctx := t.Context()

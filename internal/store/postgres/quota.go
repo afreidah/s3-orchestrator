@@ -68,9 +68,13 @@ func (s *Store) GetQuotaStats(ctx context.Context) (map[string]core.QuotaStat, e
 	return stats, nil
 }
 
-// ReconcileUsage brings each backend's striped total to its ledger sum in one
-// statement and returns the drifted backends' applied deltas; see the query.
+// ReconcileUsage brings each backend's orphan total to its cleanup rows and its
+// striped ledger total to its ledger sum, one statement each, and returns the
+// drifted backends' applied stored-byte deltas; see the queries.
 func (s *Store) ReconcileUsage(ctx context.Context) (map[string]int64, error) {
+	if err := s.queries.ReconcileOrphanStripes(ctx); err != nil {
+		return nil, fmt.Errorf("reconcile orphan bytes: %w", err)
+	}
 	rows, err := s.queries.ReconcileUsage(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("reconcile usage: %w", err)
