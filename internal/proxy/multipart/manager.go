@@ -226,8 +226,9 @@ func (mp *Manager) UploadPart(ctx context.Context, bucket, key, uploadID string,
 	}
 
 	// Checked against what the part will occupy, which for an encrypted upload
-	// is the envelope rather than the bytes the client sent.
-	if !mp.d.Core.Acct().Allow(mu.BackendName, s3op.UploadPart, 0, mp.physicalPartSize(mu, size)) {
+	// is the envelope rather than the bytes the client sent. Parts are never
+	// compressed, so that size is known before the read.
+	if !mp.d.Core.Acct().Allow(mu.BackendName, s3op.UploadPart, 0, storedform.SealedSize(mp.d.Encryptor, mu.Encrypted, size)) {
 		observe.MarkSpanError(span, "usage limits exceeded")
 		return "", core.ErrInsufficientStorage
 	}
@@ -289,15 +290,6 @@ func (mp *Manager) UploadPart(ctx context.Context, bucket, key, uploadID string,
 	// The client is given the MD5 of its own bytes, which is what S3 returns
 	// and what it will send back in the completion manifest.
 	return etag.Single(plaintextETag), nil
-}
-
-// physicalPartSize reports how many bytes a part of this size will occupy once
-// encrypted. Parts are never compressed, so this is known before the read.
-func (mp *Manager) physicalPartSize(mu *core.MultipartUpload, size int64) int64 {
-	if mp.d.Encryptor == nil || !mu.Encrypted {
-		return size
-	}
-	return mp.d.Encryptor.CiphertextSize(size)
 }
 
 // -------------------------------------------------------------------------

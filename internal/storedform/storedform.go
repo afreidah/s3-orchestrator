@@ -185,6 +185,16 @@ func ShouldCompress(want core.StoredFlags, cfg *config.CompressionConfig, codec 
 	return true
 }
 
+// SealedSize reports how many bytes size plaintext bytes occupy once stored:
+// their ciphertext size when sealed and an encryptor is configured, and size
+// otherwise. It is known before the body is read, unlike an encoded size.
+func SealedSize(enc *encryption.Encryptor, sealed bool, size int64) int64 {
+	if enc == nil || !sealed {
+		return size
+	}
+	return enc.CiphertextSize(size)
+}
+
 // Compress encodes src into a buffer of its own and judges the result against
 // minRatio. The encoding is buffered because a backend PUT declares its size
 // up front and an encoder only knows that size at the end. A miss is counted

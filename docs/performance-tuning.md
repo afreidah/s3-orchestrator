@@ -81,7 +81,7 @@ Background workers are admitted from the write pool, or the one pool when they a
 - `s3o_admission_rejections_total{pool, reason}` - requests refused a slot, because the queue was full (`queue_full`) or the wait ran out (`wait_expired`)
 - `s3o_admission_queued{pool}` - requests waiting for a slot
 - `s3o_admission_wait_seconds{pool}` - how long the requests that waited did, whether or not a slot came
-- `s3o_early_rejections_total` - uploads rejected before body transmission (no backend capacity)
+- `s3o_early_rejections_total` - uploads refused before their body was read (no backend can take them)
 - `s3o_inflight_requests` - gauge of currently processing requests by method. Use this to find the right limit value.
 
 ## Backend Timeout

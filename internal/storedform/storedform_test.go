@@ -444,6 +444,28 @@ func TestReform_StageFailures(t *testing.T) {
 // ENVELOPE
 // -------------------------------------------------------------------------
 
+// TestSealedSize verifies only a sealed write with an encryptor is sized as its
+// envelope, and that the envelope is what CiphertextSize reports.
+func TestSealedSize(t *testing.T) {
+	t.Parallel()
+	enc := newEncryptor(t)
+	const size = 1000
+	for _, tt := range []struct {
+		name   string
+		enc    *encryption.Encryptor
+		sealed bool
+		want   int64
+	}{
+		{"plain", enc, false, size},
+		{"no encryptor", nil, true, size},
+		{"sealed", enc, true, enc.CiphertextSize(size)},
+	} {
+		if got := SealedSize(tt.enc, tt.sealed, size); got != tt.want {
+			t.Errorf("%s: SealedSize = %d, want %d", tt.name, got, tt.want)
+		}
+	}
+}
+
 // TestCheckEnvelope verifies a row and its bytes that agree pass with every
 // byte still readable, and that a disagreement in either direction is a flag
 // mismatch.

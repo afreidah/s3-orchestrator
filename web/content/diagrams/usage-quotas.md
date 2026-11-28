@@ -139,7 +139,7 @@ window.s3oDiagram = {
     WRITEOUT: {
       title: 'Write: Overflow or 507',
       badge: 'reject', badgeText: 'write path',
-      body: '<p>Placement starts from the write targets: backends that accept writes and serve both <code>PutObject</code> and <code>GetObject</code>. Over-budget ones are then filtered out before a target is picked, so a write simply lands somewhere else.</p><p>When no backend is eligible the client gets <code>507 Insufficient Storage</code>, which can therefore mean no budget left or no healthy write target, and the pre-flight <code>CanAcceptWrite</code> check makes that answer arrive before the body is transmitted rather than after.</p><p><a href="../admission-control/">Admission control &rarr;</a></p>'
+      body: '<p>Placement starts from the write targets: backends that accept writes and serve both <code>PutObject</code> and <code>GetObject</code>. Over-budget ones are then filtered out before a target is picked, so a write simply lands somewhere else.</p><p>When no backend is eligible the client gets <code>507 Insufficient Storage</code>, which can therefore mean no budget left or no healthy write target. That answer arrives before the body is transmitted, except for a write its bucket compresses, which is judged on its encoded size once the body has arrived.</p><p><a href="../admission-control/">Admission control &rarr;</a></p>'
     },
     READOUT: {
       title: 'Read: Failover or 429',

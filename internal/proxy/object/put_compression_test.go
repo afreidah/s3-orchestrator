@@ -365,6 +365,50 @@ func TestPut_EligibilityUsesStoredSize(t *testing.T) {
 	}
 }
 
+// TestPut_IncompressibleOverLimitRefusedAfterEncoding asserts a write its
+// bucket compresses is read and encoded before it is judged on size, and is
+// refused then when its encoding does not fit, with nothing landing.
+func TestPut_IncompressibleOverLimitRefusedAfterEncoding(t *testing.T) {
+	t.Parallel()
+	src := incompressibleBody(t, putCompressChunk*4)
+	be := backendtest.NewInMemory()
+	f := newFleet(t, newPermissiveStore(t), map[string]backend.ObjectBackend{"b1": be}, &fleetOpts{
+		Order: []string{"b1"}, Codec: newPutCodec(t), Compression: compressionOn(0),
+		UsageLimits: map[string]core.UsageLimits{"b1": {IngressByteLimit: int64(len(src)) / 2}},
+	})
+
+	body := bytes.NewReader(src)
+	_, err := f.PutObject(context.Background(), &PutObjectRequest{Key: "loose", Body: body, Size: int64(len(src)), ContentType: "text/plain"})
+	if !errors.Is(err, core.ErrInsufficientStorage) {
+		t.Fatalf("PutObject = %v, want ErrInsufficientStorage", err)
+	}
+	if body.Len() != 0 {
+		t.Errorf("%d body bytes unread; the write was refused on its logical size", body.Len())
+	}
+	if _, ok := be.CopyOf("loose"); ok {
+		t.Error("bytes landed for a refused write")
+	}
+}
+
+// TestPut_EncryptedWriteAdmittedOnCiphertextSize asserts an encrypted write is
+// judged before its body is read on the bytes it will occupy, so one whose
+// plaintext fits the ingress limit but whose envelope does not is refused.
+func TestPut_EncryptedWriteAdmittedOnCiphertextSize(t *testing.T) {
+	t.Parallel()
+	const size = 4096
+	f := newFleet(t, newPermissiveStore(t), map[string]backend.ObjectBackend{"b1": backendtest.NewInMemory()}, &fleetOpts{
+		Order: []string{"b1"}, Encryptor: newTestEncryptor(t),
+		UsageLimits: map[string]core.UsageLimits{"b1": {IngressByteLimit: size}},
+	})
+
+	_, err := f.PutObject(context.Background(), &PutObjectRequest{
+		Key: "sealed", Body: &errReader{err: errors.New("body read")}, Size: size, ContentType: "text/plain",
+	})
+	if !errors.Is(err, core.ErrInsufficientStorage) {
+		t.Errorf("PutObject = %v, want ErrInsufficientStorage before the body is read", err)
+	}
+}
+
 // noDecode supplies the decode half of Codec for write-path fakes, which
 // never reach it. Embedded rather than repeated so a fake states only the
 // behaviour its test is about.

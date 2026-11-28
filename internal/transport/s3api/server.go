@@ -69,7 +69,6 @@ type ObjectOps interface {
 	CopyObject(ctx context.Context, req *object.CopyObjectRequest) (string, error)
 	ListObjects(ctx context.Context, prefix, delimiter, startAfter string, maxKeys int) (*core.ListObjectsResult, error)
 	ObjectExists(ctx context.Context, key string) (bool, error)
-	CanAcceptWrite(size int64) bool
 	BackendCapacityStats(ctx context.Context) map[string]core.QuotaStat
 	GetObjectTags(ctx context.Context, key string) ([]core.Tag, error)
 	PutObjectTags(ctx context.Context, key string, tags []core.Tag) error
@@ -212,7 +211,7 @@ func (s *Server) serve(ctx context.Context, span trace.Span, w http.ResponseWrit
 		return
 	}
 	if out.status == 0 && out.err != nil {
-		out.status = fail(w, out.err)
+		out.status = fail(w, s.withCapacityHint(ctx, out.err))
 	}
 
 	s.recordRequest(r.Method, out.status, out.start, out.requestSize, out.responseSize)

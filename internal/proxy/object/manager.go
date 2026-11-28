@@ -1,12 +1,12 @@
 // -------------------------------------------------------------------------------
-// Object Manager - Type Definition, Constructor, and Pre-flight Checks
+// Object Manager - Type Definition, Constructor, and Probes
 //
 // Author: Alex Freidah
 //
-// Manager type / Deps / New plus the small shared helpers and pre-flight
-// readiness probes (CanAcceptWrite, BackendCapacityStats, ObjectExists)
-// the transport layer consults before deciding to accept a request. Each
-// operation's orchestration lives in its own sibling file.
+// Manager type / Deps / New plus the small shared helpers and the probes
+// (BackendCapacityStats, ObjectExists) the transport layer consults while it
+// answers a request. Each operation's orchestration lives in its own sibling
+// file.
 // -------------------------------------------------------------------------------
 
 package object
@@ -24,7 +24,6 @@ import (
 	"github.com/afreidah/s3-orchestrator/internal/observe/logfmt"
 	"github.com/afreidah/s3-orchestrator/internal/proxy/readpath"
 	"github.com/afreidah/s3-orchestrator/internal/proxy/writepath"
-	"github.com/afreidah/s3-orchestrator/internal/s3op"
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
 	"github.com/afreidah/s3-orchestrator/internal/storedform"
 	"github.com/afreidah/s3-orchestrator/internal/util/must"
@@ -123,15 +122,8 @@ func (o *Manager) LocationCache() *LocationCache {
 }
 
 // -------------------------------------------------------------------------
-// PRE-FLIGHT CHECKS
+// PROBES
 // -------------------------------------------------------------------------
-
-// CanAcceptWrite reports whether any backend can accept a write of the given
-// size. Used by the HTTP handler to reject uploads before the request body
-// is transmitted (Expect: 100-Continue support).
-func (o *Manager) CanAcceptWrite(size int64) bool {
-	return len(o.d.Core.EligibleForWrite(s3op.PutObject, 0, size)) > 0
-}
 
 // BackendCapacityStats returns the current per-backend used/limit byte
 // snapshot. Used by the InsufficientStorage error path so the response

@@ -419,17 +419,6 @@ func TestPutObject_SpreadStrategy_PicksTheEmptiest(t *testing.T) {
 	}
 }
 
-// TestCanAcceptWrite_HasCapacity asserts the positive-capacity branch.
-func TestCanAcceptWrite_HasCapacity(t *testing.T) {
-	t.Parallel()
-	store, _ := putObjectStore(t)
-	mgr := newFleet(t, store, map[string]backend.ObjectBackend{"b1": backendtest.NewInMemory()}, nil)
-
-	if !mgr.CanAcceptWrite(100) {
-		t.Error("CanAcceptWrite should return true when backend has capacity")
-	}
-}
-
 // -------------------------------------------------------------------------
 // INTERNALS
 // -------------------------------------------------------------------------
@@ -460,18 +449,28 @@ func alreadySpent(mgr *fleet, name string, api, egress, ingress int64) {
 // PUBLIC API
 // -------------------------------------------------------------------------
 
-// TestCanAcceptWrite_NoCapacity asserts the over-limit branch.
-func TestCanAcceptWrite_NoCapacity(t *testing.T) {
+// TestPut_RefusedBeforeBodyRead asserts a write no backend can take is refused
+// before its body is read, whether or not its bucket compresses. The body fails
+// any read, so a write that read it would return that error instead.
+func TestPut_RefusedBeforeBodyRead(t *testing.T) {
 	t.Parallel()
-	limits := map[string]core.UsageLimits{
-		"b1": requestCapped(t, 1, 0, 0),
-	}
-	mgr := newFleet(t, newPermissiveStore(t), map[string]backend.ObjectBackend{"b1": backendtest.NewInMemory()}, &fleetOpts{UsageLimits: limits})
+	for name, opts := range map[string]*fleetOpts{
+		"plain":      {},
+		"compressed": {Codec: newPutCodec(t), Compression: compressionOn(0)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			opts.UsageLimits = map[string]core.UsageLimits{"b1": requestCapped(t, 1, 0, 0)}
+			mgr := newFleet(t, newPermissiveStore(t), map[string]backend.ObjectBackend{"b1": backendtest.NewInMemory()}, opts)
+			alreadySpent(mgr, "b1", 1, 0, 0)
 
-	alreadySpent(mgr, "b1", 1, 0, 0)
-
-	if mgr.CanAcceptWrite(100) {
-		t.Error("CanAcceptWrite should return false when no backend has capacity")
+			_, err := mgr.PutObject(context.Background(), &PutObjectRequest{
+				Key: "key", Body: &errReader{err: errors.New("body read")}, Size: 100, ContentType: "text/plain",
+			})
+			if !errors.Is(err, core.ErrInsufficientStorage) {
+				t.Errorf("PutObject = %v, want ErrInsufficientStorage before the body is read", err)
+			}
+		})
 	}
 }
 
