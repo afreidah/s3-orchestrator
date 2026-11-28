@@ -64,6 +64,15 @@ To roll back: restore the database backup and deploy the previous binary version
 
 ### v0.191.x (current)
 
+**A claim reads orphan bytes without summing the cleanup backlog ([#1892](https://github.com/afreidah/s3-orchestrator/issues/1892), v0.191.1)**
+
+A claim on a backend with a byte ceiling summed every queued and dead-lettered cleanup row for the backend while it held that backend's claim lock, so claims slowed as the backlog grew: at 32 writers, two-copy claims fell from about 800 to 50 a second at 50,000 rows per backend. Triggers on `cleanup_queue` and `cleanup_dlq` now keep each backend's orphan bytes in `backend_orphan_stripes` as the rows change, and a claim reads those rows instead, at the same rate whatever the backlog. One migration (Postgres `00053`, SQLite `0039`) adds the table and the triggers and fills the table from the rows already queued.
+
+**Operator action items after upgrade:**
+
+- **The migration blocks cleanup writes while it runs,** which is one pass over `cleanup_queue` and `cleanup_dlq`.
+- **Usage reconciliation also brings orphan bytes back to the cleanup rows,** for a change the triggers did not see, such as a data-only restore.
+
 **The Nomad job and pack match what the server and the Helm chart need ([#1961](https://github.com/afreidah/s3-orchestrator/issues/1961), v0.191.0)**
 
 A config with `server.tls` failed every health check, since the checks spoke plain HTTP; `tls_mode` now makes them HTTPS, or TCP under mTLS. The pack wrote every `templates` file with a trailing newline, which a 32-byte key file cannot take. Two instances with `distinct_hosts` and a dynamic port started each rollout with a canary that had nowhere to go, and a first boot that spent more than about two minutes in migrations was restarted by the liveness check. The plain job's `mode` variable could not split a fleet, since its job ID is fixed; `worker_count` now adds a group of worker instances beside an api group.

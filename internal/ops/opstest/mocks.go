@@ -6,7 +6,6 @@
 //	mockgen -destination=mocks.go -package=opstest github.com/afreidah/s3-orchestrator/internal/ops ObjectAPI,ObjectStore,Rewriter,Replicator,Rebalancer,Reconciler,OverReplicationCleaner,ScrubberOps,RewriteStore,CopyStore,ProvisioningStore,NamespaceCounter,RegistryPublisher
 //
 
-// Package opstest is a generated GoMock package.
 package opstest
 
 import (

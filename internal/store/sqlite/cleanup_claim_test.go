@@ -778,6 +778,58 @@ func TestSqlite_OrphanBytes_CountQueuedAndDeadLettered(t *testing.T) {
 	assertOrphanBytes(t, s, "backend-b", 50)
 }
 
+// TestSqlite_OrphanBytes_FollowRowUpdates asserts an update that resizes a
+// queued or dead-lettered row, or moves it to another backend, moves its bytes
+// in the orphan totals with it.
+func TestSqlite_OrphanBytes_FollowRowUpdates(t *testing.T) {
+	t.Parallel()
+	s := newTestStore(t)
+	ctx := context.Background()
+	queueCleanup(t, s, cleanupBackend, "k-queued", 100)
+	dead := queueCleanup(t, s, cleanupBackend, "k-dead", 100)
+	if moved, err := s.MoveCleanupToDLQ(ctx, &dead, "gave up"); err != nil || !moved {
+		t.Fatalf("MoveCleanupToDLQ = %v, %v", moved, err)
+	}
+
+	for _, step := range []struct {
+		update      string
+		here, moved int64
+	}{
+		{`UPDATE cleanup_queue SET size_bytes = 150`, 250, 0},
+		{`UPDATE cleanup_dlq SET size_bytes = 150`, 300, 0},
+		{`UPDATE cleanup_queue SET backend_name = 'backend-b'`, 150, 150},
+		{`UPDATE cleanup_dlq SET backend_name = 'backend-b'`, 0, 300},
+	} {
+		if _, err := s.db.ExecContext(ctx, step.update); err != nil {
+			t.Fatalf("%s: %v", step.update, err)
+		}
+		assertOrphanBytes(t, s, cleanupBackend, step.here)
+		assertOrphanBytes(t, s, "backend-b", step.moved)
+	}
+}
+
+// TestSqlite_ReconcileUsage_RepairsOrphanStripes asserts the usage reconcile
+// brings each backend's orphan total back to its cleanup rows after the
+// stripes were changed behind the triggers' back.
+func TestSqlite_ReconcileUsage_RepairsOrphanStripes(t *testing.T) {
+	t.Parallel()
+	s := newTestStore(t)
+	ctx := context.Background()
+	queueCleanup(t, s, cleanupBackend, "k-drift", 100)
+	if _, err := s.db.ExecContext(ctx,
+		`INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES (?, 3, 500), ('backend-b', 3, 70)`,
+		cleanupBackend); err != nil {
+		t.Fatalf("skew the stripes: %v", err)
+	}
+	assertOrphanBytes(t, s, cleanupBackend, 600)
+
+	if _, err := s.ReconcileUsage(ctx); err != nil {
+		t.Fatalf("ReconcileUsage: %v", err)
+	}
+	assertOrphanBytes(t, s, cleanupBackend, 100)
+	assertOrphanBytes(t, s, "backend-b", 0)
+}
+
 // assertOrphanBytes checks backend's orphan bytes read through
 // backend_capacity and GetQuotaStats both equal want.
 func assertOrphanBytes(t *testing.T, s *Store, backend string, want int64) {

@@ -64,14 +64,42 @@ func (s *Store) GetQuotaStats(ctx context.Context) (map[string]core.QuotaStat, e
 	})
 }
 
-// ReconcileUsage brings every counter to what the ledger's copies hold, by
-// backend, stored form and managed flag, and returns each drifted backend with
-// the stored bytes applied to it. The difference is added to stripe zero
-// rather than written over the counters, and the read and the writes share one
-// transaction, which SQLite serializes against every other write. A group with
-// no copies left is brought to zero.
+// reconcileOrphanStripes adds each backend's difference between its cleanup
+// rows and its orphan stripes to stripe zero, repairing any change the triggers
+// on the cleanup tables did not see.
+const reconcileOrphanStripes = `
+	INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes)
+	SELECT q.backend_name, 0, COALESCE(r.bytes, 0) - COALESCE(s.bytes, 0)
+	FROM backend_quotas q
+	LEFT JOIN (
+		SELECT backend_name, SUM(size_bytes) AS bytes
+		FROM (
+			SELECT backend_name, size_bytes FROM cleanup_queue
+			UNION ALL
+			SELECT backend_name, size_bytes FROM cleanup_dlq
+		)
+		GROUP BY backend_name
+	) r ON r.backend_name = q.backend_name
+	LEFT JOIN (
+		SELECT backend_name, SUM(bytes) AS bytes
+		FROM backend_orphan_stripes
+		GROUP BY backend_name
+	) s ON s.backend_name = q.backend_name
+	WHERE COALESCE(r.bytes, 0) <> COALESCE(s.bytes, 0)
+	ON CONFLICT (backend_name, stripe_id) DO UPDATE SET bytes = bytes + excluded.bytes`
+
+// ReconcileUsage brings each backend's orphan total to its cleanup rows and
+// every counter to what the ledger's copies hold, by backend, stored form and
+// managed flag, and returns each drifted backend with the stored bytes applied
+// to it. The differences are added to stripe zero rather than written over the
+// counters, and the reads and the writes share one transaction, which SQLite
+// serializes against every other write. A group with no copies left is brought
+// to zero.
 func (s *Store) ReconcileUsage(ctx context.Context) (map[string]int64, error) {
 	return withTxVal(ctx, s, func(a *sqliteTxAdapter) (map[string]int64, error) {
+		if _, err := a.q.ExecContext(ctx, reconcileOrphanStripes); err != nil {
+			return nil, fmt.Errorf("reconcile orphan bytes: %w", err)
+		}
 		rows, err := a.q.QueryContext(ctx, `
 			WITH ledger AS (
 				SELECT backend_name, form, managed, COUNT(*) AS copies, SUM(size_bytes) AS stored_bytes,

@@ -82,6 +82,33 @@ func unstripeQuotaCounter(t *testing.T, s *Store) {
 	}
 }
 
+// dropOrphanStripes undoes 0039. The triggers write the stripes and the view
+// reads them, so both go before the table, and the view comes back over the
+// cleanup rows the way 0037 left it.
+func dropOrphanStripes(t *testing.T, s *Store) {
+	t.Helper()
+	body, err := migrationFS.ReadFile(migrationDir + "/0037_ledger_counters.sql")
+	if err != nil {
+		t.Fatalf("read 0037: %v", err)
+	}
+	_, view, _ := strings.Cut(string(body), "CREATE VIEW")
+	for _, stmt := range []string{
+		`DROP TRIGGER cleanup_queue_orphans_insert`,
+		`DROP TRIGGER cleanup_queue_orphans_delete`,
+		`DROP TRIGGER cleanup_queue_orphans_update`,
+		`DROP TRIGGER cleanup_dlq_orphans_insert`,
+		`DROP TRIGGER cleanup_dlq_orphans_delete`,
+		`DROP TRIGGER cleanup_dlq_orphans_update`,
+		`DROP VIEW backend_capacity`,
+		`DROP TABLE backend_orphan_stripes`,
+		"CREATE VIEW" + view,
+	} {
+		if _, err := s.db.ExecContext(context.Background(), stmt); err != nil {
+			t.Fatalf("rewind 0039: %s: %v", stmt, err)
+		}
+	}
+}
+
 // rewindToSchemaVersion returns a test database to the shape it had at an
 // earlier schema version. Stamping the version alone is not enough: schema.sql
 // already has every current column, so re-running an additive migration would
@@ -122,6 +149,7 @@ func schemaRewindSteps(t *testing.T, s *Store) []schemaRewindStep {
 		}
 	}
 	return []schemaRewindStep{
+		{39, func() { dropOrphanStripes(t, s) }},
 		{38, func() {
 			exec("drop buckets.replication_factor", `ALTER TABLE buckets DROP COLUMN replication_factor`)
 			exec("drop buckets.stored_form", `ALTER TABLE buckets DROP COLUMN stored_form`)
@@ -2061,6 +2089,29 @@ func TestReconcileUsage_StripeWriteFailureRollsBack(t *testing.T) {
 	}
 }
 
+// TestReconcileUsage_OrphanWriteFailureRollsBack verifies a failed orphan
+// repair surfaces and leaves the orphan total as it was.
+func TestReconcileUsage_OrphanWriteFailureRollsBack(t *testing.T) {
+	t.Parallel()
+	s := newTestStore(t)
+	ctx := context.Background()
+	for _, stmt := range []string{
+		`INSERT INTO backend_orphan_stripes (backend_name, stripe_id, bytes) VALUES ('backend-a', 3, 500)`,
+		`CREATE TRIGGER reject_orphan_write BEFORE INSERT ON backend_orphan_stripes BEGIN SELECT RAISE(ABORT, 'orphan write rejected'); END`,
+	} {
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+			t.Fatalf("%s: %v", stmt, err)
+		}
+	}
+
+	if _, err := s.ReconcileUsage(ctx); err == nil {
+		t.Fatal("expected the rejected orphan write to surface")
+	}
+	if got := orphanBytes(t, s, "backend-a"); got != 500 {
+		t.Errorf("orphan total = %d, want the untouched 500", got)
+	}
+}
+
 // TestReconcileUsage_ReadFailureSurfaces verifies a failure reading the drift
 // is returned rather than reported as no drift.
 func TestReconcileUsage_ReadFailureSurfaces(t *testing.T) {
@@ -3147,6 +3198,31 @@ func TestMigrations_DerivedOrphansAndPartPaths_MatchFreshSchema(t *testing.T) {
 	if got := orphanBytes(t, upgraded, "backend-a"); got != 70 {
 		t.Errorf("upgraded orphan_bytes = %d, want the queued row's 70", got)
 	}
+}
+
+// TestMigrations_OrphanStripes_FilledFromCleanupRows verifies 0039 fills each
+// backend's orphan stripes from the queued and dead-lettered rows a database
+// already holds, and that the triggers it adds track rows queued after it.
+func TestMigrations_OrphanStripes_FilledFromCleanupRows(t *testing.T) {
+	t.Parallel()
+	s := newTestStore(t)
+	ctx := context.Background()
+	queueCleanup(t, s, "backend-a", "k-queued", 100)
+	dead := queueCleanup(t, s, "backend-a", "k-dead", 40)
+	if moved, err := s.MoveCleanupToDLQ(ctx, &dead, "gave up"); err != nil || !moved {
+		t.Fatalf("MoveCleanupToDLQ = %v, %v", moved, err)
+	}
+	rewindToSchemaVersion(t, s, 38)
+	queueCleanup(t, s, "backend-b", "k-untracked", 25)
+	assertOrphanBytes(t, s, "backend-b", 25)
+
+	if err := s.RunMigrations(ctx); err != nil {
+		t.Fatalf("RunMigrations: %v", err)
+	}
+	assertOrphanBytes(t, s, "backend-a", 140)
+	assertOrphanBytes(t, s, "backend-b", 25)
+	queueCleanup(t, s, "backend-b", "k-tracked", 5)
+	assertOrphanBytes(t, s, "backend-b", 30)
 }
 
 // TestMigrations_AreNumberedAndReachExpectedVersion guards the pairing between

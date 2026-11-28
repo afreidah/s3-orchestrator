@@ -79,10 +79,11 @@ type TagStore interface {
 // QuotaStore defines the byte-counter reads and writes. GetQuotaStats is the
 // snapshot the routing tracker ranks against; admission itself is decided by
 // the statements that claim space. ReconcileUsage brings every ledger counter
-// to what object_locations holds, read from one snapshot, by adding the
-// difference rather than overwriting the counters, so a write that commits
-// alongside keeps its own adjustment. It returns each backend whose counters
-// drifted with the stored bytes (truth - previous) applied to it.
+// to what object_locations holds, and every orphan total to the cleanup rows it
+// counts, each read from one snapshot, by adding the difference rather than
+// overwriting the counters, so a write that commits alongside keeps its own
+// adjustment. It returns each backend whose ledger counters drifted with the
+// stored bytes (truth - previous) applied to it.
 type QuotaStore interface {
 	GetQuotaStats(ctx context.Context) (map[string]QuotaStat, error)
 	ReconcileUsage(ctx context.Context) (map[string]int64, error)
