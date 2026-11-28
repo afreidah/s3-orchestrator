@@ -27,7 +27,7 @@ import (
 
 // Runtime is the subset of *infra.BackendRuntime the Manager and its read
 // failover use. BackendFlags backs the post-PUT re-check, since the
-// EligibleForWrite filter ahead of it is racy.
+// eligibility filter ahead of it is racy.
 type Runtime interface {
 	RangeFetchRuntime
 	BackendOrder() []string
@@ -37,7 +37,6 @@ type Runtime interface {
 	Head(ctx context.Context, name string, be backend.ObjectBackend, key string) (*backend.HeadObjectResult, error)
 	Put(ctx context.Context, op s3op.Operation, req *backend.PutRequest) (string, error)
 	StreamCopy(ctx context.Context, req *backend.CopyRequest) (string, error)
-	EligibleForWrite(op s3op.Operation, egress, ingress int64) []string
 	ClassifyWriteError(span trace.Span, op s3op.Operation, err error) error
 	Quota() *counter.QuotaTracker
 }

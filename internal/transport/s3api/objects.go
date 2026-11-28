@@ -125,22 +125,9 @@ func (s *Server) handlePut(ctx context.Context, w http.ResponseWriter, r *http.R
 		return 0, err
 	}
 
-	// Check backend capacity before reading the request body. When the
-	// client sends Expect: 100-continue, Go's net/http delays the 100
-	// Continue response until the first r.Body.Read(). Rejecting here
-	// avoids transmitting the entire upload body for a doomed request.
-	if !s.d.Objects.CanAcceptWrite(r.ContentLength) {
-		telemetry.EarlyRejectionsTotal.Inc()
-		msg := fmt.Sprintf("No backend can accept a %d byte upload", r.ContentLength)
-		if hint := formatCapacityHint(s.d.Objects.BackendCapacityStats(ctx)); hint != "" {
-			msg += "; backend usage: " + hint
-		}
-		return 0, s3Err(http.StatusInsufficientStorage, "InsufficientStorage", msg)
-	}
-
-	// Refused alongside the capacity check and for the same reason: an
-	// unusable tag set rejected after the body lands has already spent the
-	// transfer and left an object on a backend to clean up.
+	// Refused before the body is read: an unusable tag set rejected after the
+	// body lands has already spent the transfer and left an object on a
+	// backend to clean up.
 	tags, err := parseTaggingHeader(r.Header.Get("x-amz-tagging"))
 	if err != nil {
 		return 0, err

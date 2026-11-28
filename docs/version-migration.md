@@ -62,9 +62,20 @@ To roll back: restore the database backup and deploy the previous binary version
 
 ## Version History
 
-### v0.191.x (current)
+### v0.192.x (current)
 
-**A claim reads orphan bytes without summing the cleanup backlog ([#1892](https://github.com/afreidah/s3-orchestrator/issues/1892), v0.191.1)**
+**A compressible write is not refused on its logical size ([#1284](https://github.com/afreidah/s3-orchestrator/issues/1284), v0.192.0)**
+
+A PUT was checked against usage limits and `max_object_size` on its `Content-Length` before its body was read, so a write to a bucket that compresses was refused when its logical size did not fit, though its encoding would have. That check is gone. The write's own check, which already judged a compressed write on its encoded size, is now the one that refuses before the body is read: an uncompressed write on the size it will occupy, its ciphertext when encrypted, and a compressed write only on what does not depend on its size.
+
+**Operator action items after upgrade:**
+
+- **A compressible write that does not fit even encoded is refused after its body arrives,** where it used to be refused before. Only writes that would have been refused anyway pay the transfer.
+- **An encrypted write is checked on its ciphertext size before its body is read,** so one whose plaintext just fits a limit is now refused up front instead of after the body arrives.
+- **Every `507` lists each backend's used and limit bytes,** including those from copies, multipart uploads and quota claims. The message starts `no backend has sufficient quota` rather than `No backend can accept a N byte upload`.
+- **`s3o_early_rejections_total` also counts uploads through the admin API and the web dashboard,** and each one now also counts in `s3o_usage_limit_rejections_total{operation="PutObject"}`.
+
+**A claim reads orphan bytes without summing the cleanup backlog ([#1892](https://github.com/afreidah/s3-orchestrator/issues/1892), v0.192.0)**
 
 A claim on a backend with a byte ceiling summed every queued and dead-lettered cleanup row for the backend while it held that backend's claim lock, so claims slowed as the backlog grew: at 32 writers, two-copy claims fell from about 800 to 50 a second at 50,000 rows per backend. Triggers on `cleanup_queue` and `cleanup_dlq` now keep each backend's orphan bytes in `backend_orphan_stripes` as the rows change, and a claim reads those rows instead, at the same rate whatever the backlog. One migration (Postgres `00053`, SQLite `0039`) adds the table and the triggers and fills the table from the rows already queued.
 
@@ -72,6 +83,8 @@ A claim on a backend with a byte ceiling summed every queued and dead-lettered c
 
 - **The migration blocks cleanup writes while it runs,** which is one pass over `cleanup_queue` and `cleanup_dlq`.
 - **Usage reconciliation also brings orphan bytes back to the cleanup rows,** for a change the triggers did not see, such as a data-only restore.
+
+### v0.191.x
 
 **The Nomad job and pack match what the server and the Helm chart need ([#1961](https://github.com/afreidah/s3-orchestrator/issues/1961), v0.191.0)**
 

@@ -218,7 +218,7 @@ Key metrics to alert on:
 | `s3o_cors_preflight_total{result="rejected"}` | Browser preflights refused. Climbing with no matching `result="allowed"` means the bucket's CORS rules do not cover the origin the application is served from, and every browser upload from it is failing |
 | `s3o_admission_rejections_total{pool, reason}` | Requests refused an admission slot: `queue_full` when the pool's queue was full, `wait_expired` when `admission_wait` ran out |
 | `s3o_admission_queued{pool}` | Requests waiting for an admission slot. A floor that stays up means the pool is too small for the load |
-| `s3o_early_rejections_total` | Uploads rejected before body transmission (no backend capacity) |
+| `s3o_early_rejections_total` | Uploads refused before their body was read (no backend can take them). Each also counts in `s3o_usage_limit_rejections_total{operation="PutObject"}`, so the difference is the writes refused after their body arrived: compressible writes that did not fit once encoded |
 | `s3o_cleanup_queue_depth` | Alert when consistently > 0 - orphaned objects are failing cleanup. Rows the request path is settling show up briefly |
 | `s3o_cleanup_queue_processed_total{status="exhausted"}` | Items that exceeded max retries - graduated to the DLQ |
 | `s3o_cleanup_queue_processed_total{status="claim_lost"}` | Rows another instance took over before this one settled them. A sustained rate means settles take longer than `cleanup_queue.claim_grace_period` |

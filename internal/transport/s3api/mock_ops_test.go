@@ -58,20 +58,6 @@ func (mr *MockObjectOpsMockRecorder) BackendCapacityStats(ctx any) *gomock.Call 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "BackendCapacityStats", reflect.TypeOf((*MockObjectOps)(nil).BackendCapacityStats), ctx)
 }
 
-// CanAcceptWrite mocks base method.
-func (m *MockObjectOps) CanAcceptWrite(size int64) bool {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CanAcceptWrite", size)
-	ret0, _ := ret[0].(bool)
-	return ret0
-}
-
-// CanAcceptWrite indicates an expected call of CanAcceptWrite.
-func (mr *MockObjectOpsMockRecorder) CanAcceptWrite(size any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CanAcceptWrite", reflect.TypeOf((*MockObjectOps)(nil).CanAcceptWrite), size)
-}
-
 // CopyObject mocks base method.
 func (m *MockObjectOps) CopyObject(ctx context.Context, req *object.CopyObjectRequest) (string, error) {
 	m.ctrl.T.Helper()

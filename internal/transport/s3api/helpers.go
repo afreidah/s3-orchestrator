@@ -13,6 +13,7 @@ package s3api
 import (
 	"bytes"
 	"cmp"
+	"context"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -177,6 +178,21 @@ func validateUserMetadata(meta map[string]string) error {
 // -------------------------------------------------------------------------
 // CAPACITY HINT FORMATTING
 // -------------------------------------------------------------------------
+
+// withCapacityHint adds each backend's used and limit bytes to a refusal for
+// want of room, whichever write it came from, so the client sees which
+// backends are full. Any other error, or a failed stats read, is left as is.
+func (s *Server) withCapacityHint(ctx context.Context, err error) error {
+	if !errors.Is(err, core.ErrInsufficientStorage) {
+		return err
+	}
+	hint := formatCapacityHint(s.d.Objects.BackendCapacityStats(ctx))
+	if hint == "" {
+		return err
+	}
+	return s3Err(core.ErrInsufficientStorage.StatusCode, core.ErrInsufficientStorage.Code,
+		core.ErrInsufficientStorage.Message+"; backend usage: "+hint)
+}
 
 // formatCapacityHint renders a quota-stats snapshot as a comma-separated
 // "name=used/limit" summary suitable for inclusion in the

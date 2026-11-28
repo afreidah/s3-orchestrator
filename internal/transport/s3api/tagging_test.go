@@ -206,7 +206,6 @@ func assertTagsEqual(t *testing.T, got, want []core.Tag) {
 // together rather than needing a second call.
 func TestPutObject_TaggingHeaderReachesTheStore(t *testing.T) {
 	ts, objects, _ := newOpsServer(t)
-	objects.EXPECT().CanAcceptWrite(gomock.Any()).Return(true).AnyTimes()
 	objects.EXPECT().ObjectExists(gomock.Any(), gomock.Any()).Return(false, nil).AnyTimes()
 	objects.EXPECT().PutObject(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(_ context.Context, req *object.PutObjectRequest) (string, error) {
@@ -238,7 +237,6 @@ func TestPutObject_TaggingHeaderReachesTheStore(t *testing.T) {
 // reaching a backend, so the request costs no transfer and leaves no orphan.
 func TestPutObject_BadTaggingHeaderRejectedBeforeTheWrite(t *testing.T) {
 	ts, objects, _ := newOpsServer(t)
-	objects.EXPECT().CanAcceptWrite(gomock.Any()).Return(true).AnyTimes()
 	objects.EXPECT().ObjectExists(gomock.Any(), gomock.Any()).Return(false, nil).AnyTimes()
 	// No PutObject expectation: the mock controller fails the test if the
 	// write is attempted despite the header being unusable.

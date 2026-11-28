@@ -13,12 +13,10 @@ Detailed flow of a PutObject request through backend selection, encryption, fail
 window.s3oDiagram = {
   source: [
     'flowchart TD',
-    '    PUT([PutObject<br>Request]):::entry --> PREFLIGHT{CanAcceptWrite<br>Pre-flight}:::filter',
-    '    PREFLIGHT -->|no backends| R507[507 Insufficient<br>Storage]:::reject',
-    '    PREFLIGHT -->|ok| PLAN{Compress<br>This Write?}:::decision',
+    '    PUT([PutObject<br>Request]):::entry --> PLAN{Compress<br>This Write?}:::decision',
     '',
-    '    PLAN -->|no| FILTER[Filter Eligible<br>Backends]:::filter',
-    '    PLAN -->|yes| BUFFER',
+    '    PLAN -->|no, on stored size| FILTER[Filter Eligible<br>Backends]:::filter',
+    '    PLAN -->|yes, size unknown| FILTER',
     '    FILTER --> DRAIN[Exclude Cordoned<br>or Draining]:::filter',
     '    DRAIN --> HEALTH[Exclude Refusing<br>PUT or GET]:::filter',
     '    HEALTH --> USAGE[Usage Limits<br>Check]:::filter',
@@ -87,32 +85,22 @@ window.s3oDiagram = {
     PUT: {
       title: 'PutObject Request',
       badge: 'entry', badgeText: 'entry point',
-      body: '<p>Incoming PUT request after passing through admission control, rate limiting, and SigV4 authentication (header or presigned URL).</p><p>At this point <code>Content-Length</code> and <code>MaxObjectSize</code> have already been validated by the HTTP handler. User metadata (<code>x-amz-meta-*</code>) has been extracted and validated (max 2KB total). A request carrying <code>If-None-Match: *</code> is checked against the key\'s existing copies next, before the capacity pre-flight, so a write that would be refused for clobbering a key transmits nothing.</p><p>Any <code>x-amz-tagging</code> header is parsed and validated right after the capacity pre-flight, still before the body is read. The header is query-string encoded (<code>k1=v1&amp;k2=v2</code>), and an unusable set is refused up front so a rejected write spends no ingress and leaves no orphan to collect. See <a href="../tagging/">tagging</a>.</p>'
-    },
-    PREFLIGHT: {
-      title: 'CanAcceptWrite Pre-flight',
-      badge: 'filter', badgeText: 'early rejection',
-      body: '<p><code>CanAcceptWrite(contentLength)</code> runs <code>EligibleForWrite</code> (drain, health, then usage limits) on the client\'s <code>Content-Length</code> to check whether <b>any</b> backend can accept this upload.</p><p>Called <b>before</b> reading the request body. With <code>Expect: 100-Continue</code>, Go\'s net/http delays the 100 Continue response until the first <code>Body.Read()</code>, so the client never transmits bytes for a doomed upload.</p><p class="ac-metric">Metric: s3o_early_rejections_total</p>'
-    },
-    R507: {
-      title: '507 Insufficient Storage',
-      badge: 'reject', badgeText: 'rejection',
-      body: '<p>No backend can accept this upload. Every backend is cordoned or carries a drain flag, is refusing PUT or GET behind an open circuit breaker, or is past its usage limits or <code>max_object_size</code>.</p><p>Returned before body transmission, saving bandwidth for both client and server.</p>'
+      body: '<p>Incoming PUT request after passing through admission control, rate limiting, and SigV4 authentication (header or presigned URL).</p><p>At this point <code>Content-Length</code> and <code>MaxObjectSize</code> have already been validated by the HTTP handler. User metadata (<code>x-amz-meta-*</code>) has been extracted and validated (max 2KB total). A request carrying <code>If-None-Match: *</code> is checked against the key\'s existing copies next, so a write that would be refused for clobbering a key transmits nothing.</p><p>Any <code>x-amz-tagging</code> header is parsed and validated right after that, still before the body is read. The header is query-string encoded (<code>k1=v1&amp;k2=v2</code>), and an unusable set is refused up front so a rejected write spends no ingress and leaves no orphan to collect. See <a href="../tagging/">tagging</a>.</p>'
     },
     PLAN: {
       title: 'Compress This Write?',
       badge: 'decision', badgeText: 'branch',
-      body: '<p><code>storedForm(key, size)</code> reads the layers the key\'s bucket stores new objects with: its own <code>stored_form</code>, or the deployment\'s when it has none (<code>compressed</code> from <code>compression.enabled</code>, <code>encrypted</code> from the encryptor the process started with, <code>hashed</code> from <code>integrity.enabled</code>). This write compresses when that form carries <code>compressed</code>, a codec is built, and the object is at least <code>min_size</code>. A seek table and per-frame headers cost more than a small object saves, so the floor avoids paying for no return.</p><p>Decided up front because it moves the eligibility filter. An uncompressed write is filtered before its body is buffered, so a full cluster rejects without spending a tempfile. A compressed write is filtered after encoding, on the size that will actually land, because rejecting on the logical size would turn away a write that fits.</p><p>Objects already stored compressed stay readable whether or not this is on, so the codec is built either way.</p>'
+      body: '<p><code>storedForm(key, size)</code> reads the layers the key\'s bucket stores new objects with: its own <code>stored_form</code>, or the deployment\'s when it has none (<code>compressed</code> from <code>compression.enabled</code>, <code>encrypted</code> from the encryptor the process started with, <code>hashed</code> from <code>integrity.enabled</code>). This write compresses when that form carries <code>compressed</code>, a codec is built, and the object is at least <code>min_size</code>. A seek table and per-frame headers cost more than a small object saves, so the floor avoids paying for no return.</p><p>Decided up front because it decides what the filter before buffering can judge. An uncompressed write is filtered there on the size it will occupy. A compressed write is filtered there only on what does not depend on its size, and on its size after encoding, because rejecting on the logical size would turn away a write that fits.</p><p>Objects already stored compressed stay readable whether or not this is on, so the codec is built either way.</p>'
     },
     FILTER: {
       title: 'Filter Eligible Backends',
       badge: 'filter', badgeText: 'three-stage filter',
-      body: '<p><code>EligibleForWrite</code> starts from <code>WriteTargets</code> - the configured backend order narrowed by <code>Accepted</code>, then <code>Serving</code> - and drops the backends failing the usage-limit and <code>max_object_size</code> filter.</p><p>An uncompressed write runs this before its body is buffered, against the size the object will occupy once encrypted, which is known from the plaintext size alone. A compressed write runs the same chain after encoding instead; see <i>Filter Eligible on Encoded Size</i>.</p>'
+      body: '<p><code>EligibleForWrite</code> starts from <code>WriteTargets</code> - the configured backend order narrowed by <code>Accepted</code>, then <code>Serving</code> - and drops the backends failing the usage-limit and <code>max_object_size</code> filter.</p><p>Runs before the body is read, so a refused write is answered before the client sends it: with <code>Expect: 100-Continue</code>, Go\'s net/http sends the 100 Continue only on the first <code>Body.Read()</code>.</p><p>An uncompressed write is checked against the size it will occupy once encrypted, which is known from the plaintext size alone. A compressed write is checked on a size of zero, which drops only the backends that would refuse any write, and is checked again once encoded; see <i>Filter Eligible on Encoded Size</i>.</p>'
     },
     USAGE: {
       title: 'Usage Limits Check',
       badge: 'filter', badgeText: 'usage filter',
-      body: '<p><code>EligibleForWrite</code>\'s usage filter, which asks <code>UsageTracker.WithinLimits</code> about each backend:</p><p>1. <b>Request pools</b>: for every pool containing <code>PutObject</code>, baseline + current + 1 &le; that pool&#39;s limit. Providers meter operation classes separately, so a backend out of upload budget is filtered out here while its read allowance stays untouched<br>2. <b>Egress bytes</b>: baseline + current + 0 &le; limit<br>3. <b>Ingress bytes</b>: baseline + current + the stored size &le; limit</p><p>The size admitted is what will occupy the backend, not what the client announced. Encryption grows an object by a header plus a tag per chunk, which is a fixed function of the size and so is known before a byte moves. Compression is not: an encoder only reports its output size once it has run, which is why a compressed write is admitted after encoding rather than before.</p><p>Also skips backends where the object size exceeds <code>max_object_size</code> (0 = unlimited). Prevents repeated 413 errors from providers with per-object size restrictions.</p><p>Effective usage = DB baseline (cached) + in-memory deltas (from counter backend). Byte quota is not part of this check: it is decided at admission, by the intent insert.</p>'
+      body: '<p><code>EligibleForWrite</code>\'s usage filter, which asks <code>UsageTracker.WithinLimits</code> about each backend:</p><p>1. <b>Request pools</b>: for every pool containing <code>PutObject</code>, baseline + current + 1 &le; that pool&#39;s limit. Providers meter operation classes separately, so a backend out of upload budget is filtered out here while its read allowance stays untouched<br>2. <b>Egress bytes</b>: baseline + current + 0 &le; limit<br>3. <b>Ingress bytes</b>: baseline + current + the stored size &le; limit</p><p>The size admitted is what will occupy the backend, not what the client announced. Encryption grows an object by a header plus a tag per chunk, which is a fixed function of the size and so is known before a byte moves. Compression is not: an encoder only reports its output size once it has run, which is why a compressed write is judged on its size only after encoding.</p><p>Also skips backends where the object size exceeds <code>max_object_size</code> (0 = unlimited). Prevents repeated 413 errors from providers with per-object size restrictions.</p><p>Effective usage = DB baseline (cached) + in-memory deltas (from counter backend). Byte quota is not part of this check: it is decided at admission, by the intent insert.</p>'
     },
     DRAIN: {
       title: 'Exclude Cordoned or Draining',
@@ -127,7 +115,7 @@ window.s3oDiagram = {
     R507B: {
       title: '507 Insufficient Storage',
       badge: 'reject', badgeText: 'rejection',
-      body: '<p>After full filtering, no backends remain eligible. Returns <code>ErrInsufficientStorage</code>.</p><p class="ac-metric">Metric: s3o_usage_limit_rejections_total{operation="PutObject",limit_type="write"}</p>'
+      body: '<p>After full filtering, no backends remain eligible: every one is cordoned or carries a drain flag, is refusing PUT or GET behind an open circuit breaker, or is past its usage limits or <code>max_object_size</code>. Returns <code>ErrInsufficientStorage</code> before the body is read, so the client never sends it. The message lists each backend\'s used and limit bytes, as every 507 does.</p><p class="ac-metric">Metrics: s3o_early_rejections_total, s3o_usage_limit_rejections_total{operation="PutObject",limit_type="write"}</p>'
     },
     BUFFER: {
       title: 'Buffer Body + Hashes',
@@ -157,7 +145,7 @@ window.s3oDiagram = {
     REFILTER: {
       title: 'Compressed Write?',
       badge: 'decision', badgeText: 'branch',
-      body: '<p>An uncompressed write was filtered before it was buffered and goes straight on. A compressed write has not been filtered yet, because the size that will land was unknown until the encoder ran.</p>'
+      body: '<p>An uncompressed write was filtered on its size before it was buffered and goes straight on. A compressed write was filtered there only on what does not depend on its size, because the size that will land was unknown until the encoder ran.</p>'
     },
     POSTFILTER: {
       title: 'Filter Eligible on Encoded Size',
@@ -167,7 +155,7 @@ window.s3oDiagram = {
     R507C: {
       title: '507 Insufficient Storage',
       badge: 'reject', badgeText: 'rejection',
-      body: '<p>No backend can take the encoded payload. Returns <code>ErrInsufficientStorage</code>.</p><p class="ac-metric">Metric: s3o_usage_limit_rejections_total{operation="PutObject",limit_type="write"}</p>'
+      body: '<p>No backend can take the encoded payload. Returns <code>ErrInsufficientStorage</code>. The client has sent the whole body by now: that is the cost of not refusing a compressible write on its logical size, paid only by a write that does not fit once encoded.</p><p class="ac-metric">Metric: s3o_usage_limit_rejections_total{operation="PutObject",limit_type="write"}</p>'
     },
     FANOUT: {
       title: 'Parallel Copies On?',
@@ -199,7 +187,7 @@ window.s3oDiagram = {
     INTENT: {
       title: 'Claim Write Target',
       badge: 'storage', badgeText: 'conditional insert',
-      body: '<p><code>ClaimWriteTarget</code> tries the ranked candidates in order, and for each runs the insert that writes the <code>pending_objects</code> row (<code>InsertPendingIfFits</code>, SQL <code>InsertPendingObjectIfFits</code>). It is one statement that inserts only if the backend carries no state flag writes refuse (cordoned, or any drain flag) and, on a backend with a byte ceiling, still has room for the payload, read through the <code>backend_capacity</code> view. An unlimited backend never reaches the view\'s sums, which grow with the cleanup backlog. Because it reads rows rather than memory, every instance is judged against the same totals. On a backend with a byte ceiling the insert runs after a transaction-scoped lock on the backend, so two claims checked at once are judged against each other\'s bytes rather than each seeing the room before the other; an unlimited backend takes no lock. Claims hold at most half of an instance\'s database connections and the rest wait without one, so a queue on a backend\'s lock leaves connections for everything else.</p><p>A candidate that declines is skipped and the next one tried. When none accept, the write fails with 507; a database outage (its circuit open) fails it with 503, and any other store error with 502. None is retried on another backend.</p><p>The row is written <b>before</b> the backend PUT. It holds the payload\'s bytes against the backend while the upload runs, and it records what recovery needs: key, backend, the path the bytes go to (the object key, <code>!</code>, and the intent\'s id), size, the stored form (encryption and compression fields), the object\'s identity (ETag, content type, user metadata), and its role.</p><p class="ac-metric">Metrics: s3o_pending_intents_enqueued_total, s3o_quota_claims_declined_total{backend}</p>'
+      body: '<p><code>ClaimWriteTarget</code> tries the ranked candidates in order, and for each runs the insert that writes the <code>pending_objects</code> row (<code>InsertPendingIfFits</code>, SQL <code>InsertPendingObjectIfFits</code>). It is one statement that inserts only if the backend carries no state flag writes refuse (cordoned, or any drain flag) and, on a backend with a byte ceiling, still has room for the payload, read through the <code>backend_capacity</code> view. An unlimited backend never reaches the view\'s sums, which grow with the writes in flight. Because it reads rows rather than memory, every instance is judged against the same totals. On a backend with a byte ceiling the insert runs after a transaction-scoped lock on the backend, so two claims checked at once are judged against each other\'s bytes rather than each seeing the room before the other; an unlimited backend takes no lock. Claims hold at most half of an instance\'s database connections and the rest wait without one, so a queue on a backend\'s lock leaves connections for everything else.</p><p>A candidate that declines is skipped and the next one tried. When none accept, the write fails with 507; a database outage (its circuit open) fails it with 503, and any other store error with 502. None is retried on another backend.</p><p>The row is written <b>before</b> the backend PUT. It holds the payload\'s bytes against the backend while the upload runs, and it records what recovery needs: key, backend, the path the bytes go to (the object key, <code>!</code>, and the intent\'s id), size, the stored form (encryption and compression fields), the object\'s identity (ETag, content type, user metadata), and its role.</p><p class="ac-metric">Metrics: s3o_pending_intents_enqueued_total, s3o_quota_claims_declined_total{backend}</p>'
     },
     FATAL: {
       title: '507, 503 or 502, No Failover',

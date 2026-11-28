@@ -116,10 +116,11 @@ var (
 	WorkerAdmissionRejectionsTotal = counterVec("s3o_worker_admission_rejections_total",
 		"Background worker tasks skipped due to admission control", "worker")
 
-	// EarlyRejectionsTotal counts uploads rejected before body transmission
-	// via Expect: 100-Continue pre-flight capacity checks.
+	// EarlyRejectionsTotal counts PUTs refused before their body was read, so
+	// the client never sent it. A write its bucket compresses is refused here
+	// only on what does not depend on its size.
 	EarlyRejectionsTotal = counter("s3o_early_rejections_total",
-		"Uploads rejected before body transmission (no backend capacity)")
+		"Uploads refused before their body was read (no backend can take them)")
 
 	// HTTPPanicRecoveredTotal counts panics caught by the HTTP panic-
 	// recovery middleware. A non-zero value means a request

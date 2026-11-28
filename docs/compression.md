@@ -171,6 +171,8 @@ A compressed object that is also encrypted cannot be recognised from outside, si
 
 Quota counts what occupies a backend, so every size the write path records is the stored size: the encoded, encrypted bytes that landed, not the object they decode to. `logical_size` exists to answer the client and never to charge the operator.
 
+Usage limits and `max_object_size` are judged on the stored size too. A write to a bucket that compresses can store smaller than it arrives, so it is not refused on its logical size before its body is read: it is refused then only when no backend would take any write, and otherwise judged once it is encoded. A write that does not fit even encoded is refused with `507` after its body has arrived.
+
 That holds through failure too. A PUT records its intent before the upload, so a crash between the two leaves a row the reaper resolves later; the intent carries the same description of the bytes the commit would have, so a recovered object is decodable rather than merely present. A write whose commit fails leaves that intent in place, sized by what landed, so the bytes stay counted against the backend until the reaper resolves it.
 
 ## Verification

@@ -356,7 +356,7 @@ func TestPut_NoBackendCapacity_BodyIncludesCapacityHint(t *testing.T) {
 	}
 	bodyStr := string(body)
 	wants := []string{
-		"No backend can accept a 4 byte upload",
+		core.ErrInsufficientStorage.Message,
 		"backend usage:",
 		"alpha=1.0 KiB/4.0 KiB",
 		"beta=2.0 KiB/4.0 KiB",
@@ -396,15 +396,41 @@ func TestPut_NoBackendCapacity_QuotaStatsErrFallsBack(t *testing.T) {
 	if strings.Contains(string(body), "backend usage:") {
 		t.Errorf("body should not include capacity hint when stats lookup failed: %s", body)
 	}
-	if !strings.Contains(string(body), "No backend can accept a 4 byte upload") {
+	if !strings.Contains(string(body), core.ErrInsufficientStorage.Message) {
 		t.Errorf("body should include the terse default 507 message: %s", body)
 	}
 }
 
+// TestCapacityHint_ReachesEveryWrite verifies a refusal for want of room
+// carries the per-backend summary whichever write it came from, here a
+// multipart upload no backend would take.
+func TestCapacityHint_ReachesEveryWrite(t *testing.T) {
+	t.Parallel()
+	ts, objects, multipart := newOpsServer(t)
+	multipart.EXPECT().CreateMultipartUpload(gomock.Any(), gomock.Any()).Return("", "", core.ErrInsufficientStorage)
+	objects.EXPECT().BackendCapacityStats(gomock.Any()).
+		Return(map[string]core.QuotaStat{"alpha": {BackendName: "alpha", BytesUsed: 4096, BytesLimit: 4096}})
+
+	req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, ts.URL+"/mybucket/testkey?uploads", nil)
+	signRequest(t, req)
+	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusInsufficientStorage {
+		t.Fatalf("status = %d, want 507", resp.StatusCode)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	if !strings.Contains(string(body), "backend usage: alpha=4.0 KiB/4.0 KiB") {
+		t.Errorf("body missing the capacity hint: %s", body)
+	}
+}
+
 // newCapacityHintTestServer builds a Server whose single backend has a
-// one-byte size cap, so any upload of more than one byte fails the
-// eligibleForWrite check and exercises the capacity-hint code path
-// in handlePut.
+// one-byte size cap, so any upload of more than one byte is refused for want
+// of room and its 507 takes the capacity hint.
 func newCapacityHintTestServer(t *testing.T, mockStore *storetest.MockMetadataStore) *httptest.Server {
 	t.Helper()
 	backend := backendtest.NewInMemory()

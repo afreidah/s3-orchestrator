@@ -67,16 +67,15 @@ func (o *Manager) PutObject(ctx context.Context, req *PutObjectRequest) (string,
 	)
 	defer span.End()
 
-	// An uncompressed write is checked against quota before its body is
-	// buffered. A compressed write is checked after encoding, because judging
-	// it on the logical size would reject a write that fits.
+	// Checked before the body is read, so a refused write is answered before
+	// the client sends it: with Expect: 100-continue, net/http sends the 100
+	// Continue on the first read. A compressed write is checked again on its
+	// encoded size below.
 	want := o.storedForm(key, size)
-	var eligible []string
-	var err error
-	if !want.Has(core.StoredCompressed) {
-		if eligible, err = o.d.Coord.WriteTargets(span, operation, o.physicalSize(size, want)); err != nil {
-			return "", err
-		}
+	eligible, err := o.d.Coord.WriteTargets(span, operation, o.admissionSize(size, want))
+	if err != nil {
+		telemetry.EarlyRejectionsTotal.Inc()
+		return "", err
 	}
 
 	plan, err := o.preparePutBody(ctx, span, req.Body, size, want)
@@ -178,15 +177,14 @@ func (o *Manager) storedForm(key string, size int64) core.StoredFlags {
 	return want
 }
 
-// physicalSize reports how many bytes a body of this size will occupy once
-// stored in the layers of want, which is what a write is admitted against
-// before buffering. Compressed size is only known after encoding runs, so a
-// compressed write is admitted again after preparation.
-func (o *Manager) physicalSize(size int64, want core.StoredFlags) int64 {
-	if !want.Has(core.StoredEncrypted) || o.d.Encryptor == nil {
-		return size
+// admissionSize reports the size a write is admitted against before its body
+// is read. A compressed write's stored size is only known after encoding, and
+// may be smaller than it arrives, so it is checked on nothing size decides.
+func (o *Manager) admissionSize(size int64, want core.StoredFlags) int64 {
+	if want.Has(core.StoredCompressed) {
+		return 0
 	}
-	return o.d.Encryptor.CiphertextSize(size)
+	return storedform.SealedSize(o.d.Encryptor, want.Has(core.StoredEncrypted), size)
 }
 
 // preparePutBody materializes the request body into the exact bytes an upload
