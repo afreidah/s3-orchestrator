@@ -141,7 +141,8 @@ body {
   order: 2;
 }
 
-.s3o-text h2 {
+.s3o-text h2,
+.s3o-related h2 {
   font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -182,11 +183,10 @@ body {
   border-radius: 0.5rem;
 }
 
-/* The closing three-column list: plain text, no boxes. */
-.s3o-more-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3rem;
+/* The closing lists: plain text, no boxes. Three features, then the related
+ * projects two to a row under their own heading. */
+.s3o-more-list,
+.s3o-related {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto 4rem;
@@ -194,14 +194,27 @@ body {
   border-top: 1px solid var(--s3o-border);
 }
 
-.s3o-more-list h3 {
+.s3o-more-list,
+.s3o-related-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem;
+}
+
+.s3o-related-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.s3o-more-list h3,
+.s3o-related-list h3 {
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--s3o-text);
   margin-bottom: 0.5rem;
 }
 
-.s3o-more-list p {
+.s3o-more-list p,
+.s3o-related-list p {
   color: var(--s3o-muted);
   font-size: 0.95rem;
   line-height: 1.7;
@@ -209,7 +222,8 @@ body {
 
 @media (max-width: 768px) {
   .s3o-row,
-  .s3o-more-list {
+  .s3o-more-list,
+  .s3o-related-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }

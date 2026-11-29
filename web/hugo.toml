@@ -89,18 +89,32 @@ enableRobotsTXT = true
     pageRef = "/godoc"
     weight = 5
   [[menu.main]]
-    name = "alexfreidah.com"
-    url = "https://alexfreidah.com"
+    identifier = "related"
+    name = "Related"
     weight = 6
   [[menu.main]]
+    name = "g3"
+    parent = "related"
+    url = "https://g3.munchbox.cc"
+    weight = 1
+  [[menu.main]]
+    name = "vagabond"
+    parent = "related"
+    url = "https://vagabond.munchbox.cc"
+    weight = 2
+  [[menu.main]]
+    name = "alexfreidah.com"
+    url = "https://alexfreidah.com"
+    weight = 7
+  [[menu.main]]
     name = "Search"
-    weight = 6
+    weight = 8
     [menu.main.params]
       type = "search"
   [[menu.main]]
     name = "GitHub"
     url = "https://github.com/afreidah/s3-orchestrator"
-    weight = 7
+    weight = 9
     [menu.main.params]
       icon = "github"
 
