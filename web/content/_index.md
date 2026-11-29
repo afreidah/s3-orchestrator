@@ -197,3 +197,36 @@ over their usage limits.
 </div>
 
 </div>
+
+<div class="s3o-related">
+
+## Related projects
+
+<div class="s3o-related-list">
+
+<div>
+
+### g3
+
+An S3-compatible gateway that stores objects in Google Drive and metadata in
+Gmail. s3-orchestrator connects to it like any other backend, with 15 GB of
+storage per Google account.
+
+<a class="s3o-more" href="https://g3.munchbox.cc">g3.munchbox.cc &rarr;</a>
+
+</div>
+<div>
+
+### vagabond
+
+Backend routing and quota tracking for short-lived jobs instead of objects.
+One HCL job file is placed across Cloud Run, AWS Lambda and your own
+containerd nodes, and a quota ledger keeps the work inside free tiers.
+
+<a class="s3o-more" href="https://vagabond.munchbox.cc">vagabond.munchbox.cc &rarr;</a>
+
+</div>
+
+</div>
+
+</div>
