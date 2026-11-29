@@ -1,0 +1,65 @@
+# -------------------------------------------------------------------------------
+# Dispatch the go-make job to Vagabond for every pushed branch: static checks
+# and unit tests, in parallel.
+#
+# Author: Alex Freidah
+#
+# go-make is registered on the munchbox Vagabond server, so this only names it
+# and the make targets each run takes. Vagabond runs them against this commit
+# on the clouds' free quota, then the homelab. Static checks and tests are
+# separate dispatches so each fits the job's timeout. It does not gate merges:
+# GitHub CI stays the required check, and these runs duplicate its lint and
+# test jobs off GitHub.
+#
+# main is left out because every change reaches it through a branch that has
+# already run these, and dependabot branches because GitHub CI checks them and
+# each run spends free quota.
+#
+# The API token comes from the VAGABOND_TOKEN secret, passed through the
+# environment so it stays off the command line. The API is HTTPS, verified
+# against the CA in the VAGABOND_CA_PEM secret. The CLI reads its CA from a
+# file, and the host's Docker daemon cannot see this job container's files, so
+# the CA is copied into the CLI's container before it starts.
+# -------------------------------------------------------------------------------
+
+name: Vagabond
+
+on:
+  push:
+    branches-ignore: [main, 'dependabot/**']
+
+jobs:
+  go-make:
+    name: ${{ matrix.name }}
+    runs-on: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Static checks
+            targets: vet lint govulncheck doc-stub-check
+          - name: Unit tests
+            targets: test
+    steps:
+      - name: Run go-make
+        env:
+          VAGABOND_TOKEN: ${{ secrets.VAGABOND_TOKEN }}
+          VAGABOND_CA_PEM: ${{ secrets.VAGABOND_CA_PEM }}
+        run: |
+          set -euo pipefail
+
+          cid=$(docker create --pull always \
+            -e VAGABOND_ADDR=https://vagabond.service.consul:4747 \
+            -e VAGABOND_TLS_CA=/tmp/vagabond-ca.pem \
+            -e VAGABOND_TOKEN \
+            registry.munchbox.cc/vagabond:latest \
+            job dispatch \
+              -meta repo=afreidah/s3-orchestrator \
+              -meta commit=${{ github.sha }} \
+              -meta targets="${{ matrix.targets }}" \
+              go-make)
+          trap 'docker rm -f "$cid" >/dev/null' EXIT
+
+          printf '%s\n' "$VAGABOND_CA_PEM" > vagabond-ca.pem
+          docker cp vagabond-ca.pem "$cid:/tmp/vagabond-ca.pem"
+          docker start -a "$cid"
