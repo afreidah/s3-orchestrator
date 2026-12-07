@@ -23,10 +23,6 @@ on:
   push:
     branches: [main]
 
-env:
-  # The Makefile defaults REGISTRY to a placeholder so a fork never publishes here.
-  DOCKER_REGISTRY: registry.munchbox.cc
-
 jobs:
   images:
     name: Build and push images
@@ -34,16 +30,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # munchbox's docker-make job builds in a Firecracker microVM with its own
+      # kernel and Docker daemon, not on this runner's Docker, and sets the
+      # registry the Makefile pushes to. The CLI's container cannot see this
+      # one's files, so the CA is copied in. The homelab pool has one build slot
+      # and Vagabond does not queue, so a dispatch that exits 2 naming no room
+      # is tried again every 30s for up to 30 minutes.
       - name: Build and push
+        env:
+          VAGABOND_TOKEN: ${{ secrets.VAGABOND_TOKEN }}
+          VAGABOND_CA_PEM: ${{ secrets.VAGABOND_CA_PEM }}
         run: |
           set -euo pipefail
 
-          # The build host carries no qemu handlers, so without this buildx
-          # reports amd64 only and the arm64 half of each image fails.
-          docker run --privileged --rm tonistiigi/binfmt --install all
-
-          make push
-          make web-push
+          printf '%s\n' "$VAGABOND_CA_PEM" > vagabond-ca.pem
+          deadline=$(( $(date +%s) + 1800 ))
+          while :; do
+            cid=$(docker create --pull always \
+              -e VAGABOND_ADDR=https://vagabond.service.consul:4747 \
+              -e VAGABOND_TLS_CA=/tmp/vagabond-ca.pem \
+              -e VAGABOND_TOKEN \
+              registry.munchbox.cc/vagabond:latest \
+              job dispatch \
+                -meta repo=afreidah/s3-orchestrator \
+                -meta commit=${{ github.sha }} \
+                -meta targets="push web-push" \
+                docker-make)
+            docker cp vagabond-ca.pem "$cid:/tmp/vagabond-ca.pem"
+            rc=0
+            docker start -a "$cid" || rc=$?
+            full=$(docker logs "$cid" 2>&1 | grep -c -e resources-exceeded -e 'has room' || true)
+            docker rm -f "$cid" >/dev/null
+            if [ "$rc" -ne 2 ] || [ "$full" = 0 ] || [ "$(date +%s)" -ge "$deadline" ]; then
+              exit "$rc"
+            fi
+            echo "The homelab pool has no room; trying again in 30s."
+            sleep 30
+          done
 
       # The edge worker's bundle and the grafana dashboard are built here and
       # read back by whatever deploys them, under a key carrying .version. Both
