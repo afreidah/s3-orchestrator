@@ -1,0 +1,30 @@
+# -------------------------------------------------------------------------------
+# Codecov Configuration
+#
+# Author: Alex Freidah
+#
+# CI uploads the same unit, integration and provider coverage the SonarCloud
+# scan reads. SonarCloud is the coverage gate, so Codecov posts no PR comments,
+# statuses or annotations. The ignore list mirrors sonar.coverage.exclusions in
+# sonar-project.properties so the two report the same figure.
+# -------------------------------------------------------------------------------
+
+comment: false
+
+github_checks:
+  annotations: false
+
+coverage:
+  status:
+    project: off
+    patch: off
+
+ignore:
+  - "cmd/**"
+  - "terraform/terraform-provider-s3-orchestrator/main.go"
+  - "internal/testutil/**"
+  - "internal/store/postgres/sqlc/**"
+  - "internal/backend/backendtest/**"
+  - "internal/store/storetest/**"
+  - "internal/ops/opstest/**"
+  - "internal/encryption/vault.go"
