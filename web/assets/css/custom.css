@@ -201,8 +201,26 @@ body {
   gap: 3rem;
 }
 
-.s3o-related-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.s3o-related-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.s3o-related-list li {
+  margin: 0 0 0.4rem;
+  color: var(--s3o-muted);
+  font-size: 0.95rem;
+}
+
+.s3o-related-list li a {
+  color: var(--s3o-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.s3o-related-list li a:hover {
+  text-decoration: underline;
 }
 
 .s3o-more-list h3,
