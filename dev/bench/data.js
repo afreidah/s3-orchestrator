@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797585521815,
+  "lastUpdate": 1797670884707,
   "repoUrl": "https://github.com/afreidah/s3-orchestrator",
   "entries": {
     "Go benchmarks": [
@@ -581486,6 +581486,2752 @@ window.BENCHMARK_DATA = {
             "value": 0,
             "unit": "allocs/op",
             "extra": "340342334 times\n4 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a717b60055f273e0c28f0d392c942ec80dc1df51",
+          "message": "chore(deps): bump the minor-and-patch group with 4 updates (#1990)\n\nBumps the minor-and-patch group with 4 updates:\n[github.com/aws/smithy-go](https://github.com/aws/smithy-go),\n[github.com/klauspost/compress](https://github.com/klauspost/compress),\n[github.com/sqlc-dev/sqlc](https://github.com/sqlc-dev/sqlc) and\n[golang.org/x/vuln](https://github.com/golang/vuln).\n\nUpdates `github.com/aws/smithy-go` from 1.29.0 to 1.31.0\n<details>\n<summary>Changelog</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/aws/smithy-go/blob/main/CHANGELOG.md\">github.com/aws/smithy-go's\nchangelog</a>.</em></p>\n<blockquote>\n<h1>Release (2026-12-17)</h1>\n<h2>General Highlights</h2>\n<ul>\n<li><strong>Bug Fix</strong>: WriteTo on a closed request body now\nreturns a nil error instead of io.EOF.</li>\n<li><strong>Dependency Update</strong>: Updated to the latest SDK module\nversions</li>\n</ul>\n<h1>Release (2026-12-16)</h1>\n<h2>General Highlights</h2>\n<ul>\n<li><strong>Dependency Update</strong>: Bump minimum Go version to\n1.25.</li>\n<li><strong>Dependency Update</strong>: Updated to the latest SDK module\nversions</li>\n</ul>\n<h2>Module Highlights</h2>\n<ul>\n<li><code>github.com/aws/smithy-go</code>: v1.31.1\n<ul>\n<li><strong>Bug Fix</strong>: Fix a data race, and spans overwriting\neach other, when two tracing spans are started from the same\ncontext.</li>\n<li><strong>Bug Fix</strong>: Fix generated deserializers for flattened\nlists and maps discarding earlier elements when other members are\ninterleaved between them in the response, e.g. S3\n<code>ListObjectVersions</code> dropping <code>Version</code> elements\nthat precede a <code>DeleteMarker</code>.</li>\n</ul>\n</li>\n</ul>\n<h1>Release (2026-12-15)</h1>\n<h2>General Highlights</h2>\n<ul>\n<li><strong>Dependency Update</strong>: Updated to the latest SDK module\nversions</li>\n</ul>\n<h2>Module Highlights</h2>\n<ul>\n<li><code>github.com/aws/smithy-go</code>: v1.31.0\n<ul>\n<li><strong>Feature</strong>: Add support for the\nsmithy.protocols#rpcv2Json protocol.</li>\n<li><strong>Feature</strong>: Support arbitrary-precision numbers\n(bigInteger and bigDecimal) under schema serde.</li>\n<li><strong>Bug Fix</strong>: <strong>BREAKING CHANGE</strong>: Replace\n<code>ShapeSerializer.WriteBigFloat</code> and\n<code>ShapeDeserializer.ReadBigFloat</code> with\n<code>WriteBigDecimal</code> and <code>ReadBigDecimal</code>, which take\na <code>*smithy.BigDecimal</code> (<code>**smithy.BigDecimal</code> for\nreads). <code>big.Float</code> has a binary mantissa and cannot\nrepresent arbitrary-precision base 10 values, so a value such as 0.1 was\nrounded, and it has no notion of scale. <code>smithy.BigDecimal</code>\nholds an arbitrary-size base 10 coefficient and a scale, so values and\ntheir scale, including trailing zeros, survive serialization exactly.\n<code>ShapeDeserializer.ReadBigInt</code> also now takes a\n<code>**big.Int</code> so the deserializer can allocate the result.</li>\n</ul>\n</li>\n</ul>\n<h1>Release (2026-12-14)</h1>\n<h2>General Highlights</h2>\n<ul>\n<li><strong>Dependency Update</strong>: Updated to the latest SDK module\nversions</li>\n</ul>\n<h2>Module Highlights</h2>\n<ul>\n<li><code>github.com/aws/smithy-go</code>: v1.30.1\n<ul>\n<li><strong>Bug Fix</strong>: Errors from the restXml, awsQuery and\nec2Query protocols now also report the S3 host ID found in the XML error\nbody (the <!-- raw HTML omitted --> element) through a ServiceHostID()\nmethod, alongside ServiceRequestID(). The AWS SDK for Go v2 uses it when\nthe response has no host ID header.</li>\n<li><strong>Bug Fix</strong>: Fix restXml schema serialization leaving\nout the <a\nhref=\"https://github.com/xmlNamespace\"><code>@​xmlNamespace</code></a>\nof the member holding a flattened map on each of the map's entry\nelements.</li>\n<li><strong>Bug Fix</strong>: Fix restXml schema serialization naming\neach element of a flattened list of lists or maps &quot;member&quot;\ninstead of the name of the member holding the list.</li>\n<li><strong>Bug Fix</strong>: Fix restXml schema serialization sending\nthe JSON body &quot;{}&quot; when an optional <a\nhref=\"https://github.com/httpPayload\"><code>@​httpPayload</code></a>\nstructure is unset, such as S3 CreateBucket without a\nCreateBucketConfiguration. No body is sent, as before schema serde.</li>\n<li><strong>Bug Fix</strong>: Fix restXml schema serialization writing a\nfloat or double in exponent form in the XML body when it is 1e6 or more,\nor non-zero and below 1e-4 (1.2345675e+06, 9e-05). Numbers use the same\ntext as before schema serde, with an exponent only below 1e-6 or from\n1e21.</li>\n</ul>\n</li>\n</ul>\n<h1>Release (2026-12-11)</h1>\n<h2>General Highlights</h2>\n<ul>\n<li><strong>Dependency Update</strong>: Updated to the latest SDK module\nversions</li>\n</ul>\n<h2>Module Highlights</h2>\n<ul>\n<li><code>github.com/aws/smithy-go</code>: v1.30.0\n<ul>\n<li><strong>Feature</strong>: Add the auth.IdentityInvalidator\ninterface, which an IdentityResolver may implement to be notified when a\nrequest signed with the identity it produced fails, so it can stop\nvending that identity. Generated GetIdentity middleware now invokes it\non a failed request.</li>\n<li><strong>Bug Fix</strong>: Errors from the restXml, awsQuery and\nec2Query protocols now report the request ID found in the XML error body\n(the <!-- raw HTML omitted --> element) through a ServiceRequestID()\nmethod. The AWS SDK for Go v2 uses it when the response has no request\nID header, as clients did before schema serde.</li>\n</ul>\n</li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/2994f2be00348510da38c6aef6701c0aa670b606\"><code>2994f2b</code></a>\nRelease 2026-12-15</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/7a08b0ef6774454c885ff0b34e22fe2995e237ff\"><code>7a08b0e</code></a>\nsupport big numbers and rpcv2json (<a\nhref=\"https://redirect.github.com/aws/smithy-go/issues/695\">#695</a>)</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/b7ce17d9322c5f6ee4501bacd2716aae2a7b117d\"><code>b7ce17d</code></a>\nremove legacy serde codegen (<a\nhref=\"https://redirect.github.com/aws/smithy-go/issues/769\">#769</a>)</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/ab8b7c8a1fd475141e6886b6615722e0624bb150\"><code>ab8b7c8</code></a>\nRelease 2026-12-14</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/6a32b68b428196b66f3c8612952a105b12fc0986\"><code>6a32b68</code></a>\nfixup restxml (<a\nhref=\"https://redirect.github.com/aws/smithy-go/issues/768\">#768</a>)</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/49d5838637ba85c0bf1d909e1f456da98c167de2\"><code>49d5838</code></a>\nomit the json body for unset restxml struct payloads, report the host id\nfrom...</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/a69c83ba92361198f80fe0f5ebc21f32a824377f\"><code>a69c83b</code></a>\nRelease 2026-12-11</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/4a5bba2828faa7332766b35d3f04b95a7c8fd11d\"><code>4a5bba2</code></a>\nreword changelog entries</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/a64266a6a821dd49ee8579aac92bf0a32fd1047e\"><code>a64266a</code></a>\nfixup schema-serde restxml (<a\nhref=\"https://redirect.github.com/aws/smithy-go/issues/765\">#765</a>)</li>\n<li><a\nhref=\"https://github.com/aws/smithy-go/commit/ea0e1cad935840a071d16d702a21cb7a8c99f4ec\"><code>ea0e1ca</code></a>\nInvalidate middleware (<a\nhref=\"https://redirect.github.com/aws/smithy-go/issues/731\">#731</a>)</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/aws/smithy-go/compare/v1.29.0...v1.31.0\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\nUpdates `github.com/klauspost/compress` from 1.20.5 to 1.21.0\n<details>\n<summary>Release notes</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/klauspost/compress/releases\">github.com/klauspost/compress's\nreleases</a>.</em></p>\n<blockquote>\n<h2>v1.21.0</h2>\n<h2>What's Changed</h2>\n<h3>Bigger Features</h3>\n<ul>\n<li>zstd: add SpeedUltraCompression, matching zstd -19 <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1329\">klauspost/compress#1329</a></li>\n<li>flate: add UltraCompression (level 10) <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1344\">klauspost/compress#1344</a></li>\n<li>zstd: add an arm32 assembly sequence decoder by <a\nhref=\"https://github.com/teal-bauer\"><code>@​teal-bauer</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1313\">klauspost/compress#1313</a></li>\n<li>zstd: add assembly sequence encoder for amd64 and arm64 by <a\nhref=\"https://github.com/amstedy\"><code>@​amstedy</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1384\">klauspost/compress#1384</a></li>\n<li>zstd: decode independent frames concurrently in streams by <a\nhref=\"https://github.com/lizthegrey\"><code>@​lizthegrey</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1361\">klauspost/compress#1361</a></li>\n<li>zstd: Improve concurrent compression speed <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1342\">klauspost/compress#1342</a></li>\n<li>gzhttp: support brotli through a supplied encoder and decoder <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1397\">klauspost/compress#1397</a></li>\n<li>flate: speed up inflate with 64-bit bit buffer, flat tables, and\nfast loop by <a\nhref=\"https://github.com/amstedy\"><code>@​amstedy</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1393\">klauspost/compress#1393</a></li>\n<li>gzhttp: decode zstd requests by <a\nhref=\"https://github.com/islue\"><code>@​islue</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1363\">klauspost/compress#1363</a></li>\n</ul>\n<h3>Minor and bug fixes.</h3>\n<ul>\n<li>s2sx: Require a complete stream identifier before copying by <a\nhref=\"https://github.com/perfloop-agent\"><code>@​perfloop-agent</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1341\">klauspost/compress#1341</a></li>\n<li>zip: preallocate the file list and sort it with slices.SortFunc by\n<a href=\"https://github.com/g4lb\"><code>@​g4lb</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1340\">klauspost/compress#1340</a></li>\n<li>s2d: stage aliased output before replacement by <a\nhref=\"https://github.com/deepnemesis\"><code>@​deepnemesis</code></a> in\n<a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1337\">klauspost/compress#1337</a></li>\n<li>gzhttp: skip decompression for writable response bodies by <a\nhref=\"https://github.com/yxshee\"><code>@​yxshee</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1333\">klauspost/compress#1333</a></li>\n<li>zstd: avoid shard copies when resetting small dictionary blocks by\n<a href=\"https://github.com/akasakariko\"><code>@​akasakariko</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1292\">klauspost/compress#1292</a></li>\n<li>s2c, s2d: reject -o naming the file stdin reads from <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1343\">klauspost/compress#1343</a></li>\n<li>zstd: keep free encoders and block decoders without a channel by <a\nhref=\"https://github.com/RangelReale\"><code>@​RangelReale</code></a> in\n<a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1322\">klauspost/compress#1322</a></li>\n<li>zstd: clamp BuildDict samples to one block by <a\nhref=\"https://github.com/Raghuvardhan-Reddy78\"><code>@​Raghuvardhan-Reddy78</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1338\">klauspost/compress#1338</a></li>\n<li>zlib: report short writes of the header and the Adler-32 checksum by\n<a\nhref=\"https://github.com/waw666waw666\"><code>@​waw666waw666</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1345\">klauspost/compress#1345</a></li>\n<li>zstd: return ErrEncoderClosed from Encoder.ReadFrom after Close by\n<a href=\"https://github.com/xgbtxy\"><code>@​xgbtxy</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1347\">klauspost/compress#1347</a></li>\n<li>s2: discard buffered block on indexed ReadSeeker.Seek by <a\nhref=\"https://github.com/xgbtxy\"><code>@​xgbtxy</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1346\">klauspost/compress#1346</a></li>\n<li>gzip: save StatelessCompression Write errors and reject writes after\nClose by <a href=\"https://github.com/xgbtxy\"><code>@​xgbtxy</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1360\">klauspost/compress#1360</a></li>\n<li>zstd: accept sequence tables with a single symbol <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1348\">klauspost/compress#1348</a></li>\n<li>dict: build the same dictionary from the same input <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1349\">klauspost/compress#1349</a></li>\n<li>zstd: wait for pending blocks before Close and Flush return errors\n<a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1351\">klauspost/compress#1351</a></li>\n<li>zstd: port tests from the reference v1.6.0 fixes <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1352\">klauspost/compress#1352</a></li>\n<li>zstd: stop matching into the dictionary after a window <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1353\">klauspost/compress#1353</a></li>\n<li>zstd: limit offset tables to accuracy log 8 <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1354\">klauspost/compress#1354</a></li>\n<li>zstd: reject a zero repeat offset <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1355\">klauspost/compress#1355</a></li>\n<li>zstd: keep the ReadFrom error without racing the encoder <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1356\">klauspost/compress#1356</a></li>\n<li>zstd: exclude the destination prefix from DecodeAll frame size\nbounds by <a\nhref=\"https://github.com/perfloop-agent\"><code>@​perfloop-agent</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1358\">klauspost/compress#1358</a></li>\n<li>flate: preserve Close errors and guard closed Writer by <a\nhref=\"https://github.com/xgbtxy\"><code>@​xgbtxy</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1359\">klauspost/compress#1359</a></li>\n<li>flate, gzip: keep a writer's io.EOF in WriteTo from ending the\nstream <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1362\">klauspost/compress#1362</a></li>\n<li>zstd: keep errors with concurrent blocks <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1357\">klauspost/compress#1357</a></li>\n<li>zstd: keep a writer's io.EOF in WriteTo distinct from end of stream\nby <a\nhref=\"https://github.com/Raghuvardhan-Reddy78\"><code>@​Raghuvardhan-Reddy78</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1321\">klauspost/compress#1321</a></li>\n<li>s2sx: exit nonzero when stdin compression fails by <a\nhref=\"https://github.com/perfloop-agent\"><code>@​perfloop-agent</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1364\">klauspost/compress#1364</a></li>\n<li>s2: deprecate non-Snappy encoders in favor of MinLZ <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1367\">klauspost/compress#1367</a></li>\n<li>s2: reduce portable Better setup for tiny blocks by <a\nhref=\"https://github.com/perfloop-agent\"><code>@​perfloop-agent</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1365\">klauspost/compress#1365</a></li>\n<li>zstd: check input block size before marking all dict shards dirty by\n<a href=\"https://github.com/amstedy\"><code>@​amstedy</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1370\">klauspost/compress#1370</a></li>\n<li>zstd: withhold rejected streaming output by <a\nhref=\"https://github.com/perfloop-agent\"><code>@​perfloop-agent</code></a>\nin <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1368\">klauspost/compress#1368</a></li>\n<li>gzhttp: release the destination of pooled gzip writers <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1378\">klauspost/compress#1378</a></li>\n<li>gzip: release the previous source on Reader.Reset by <a\nhref=\"https://github.com/peczenyj\"><code>@​peczenyj</code></a> in <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1377\">klauspost/compress#1377</a></li>\n<li>zstd: correct what the asan fuzz job covers <a\nhref=\"https://redirect.github.com/klauspost/compress/pull/1379\">klauspost/compress#1379</a></li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/b2f84ef9461aa8e944dfe8c6a9d6494a419de451\"><code>b2f84ef</code></a>\nzstd: reject FSE zero runs that wrap n0 (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1399\">#1399</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/4bf7adc3a91028e1fa7fe5eba79f5fd8a6a65fcf\"><code>4bf7adc</code></a>\ns2: report io.ErrShortWrite from the concurrent writer (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1401\">#1401</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/494685acfab5e67908f9854e3467f6c2492d88eb\"><code>494685a</code></a>\ngzhttp: support brotli through a supplied encoder and decoder (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1397\">#1397</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/95c5bec673b027de3cfe533cfe9dec9301823ee9\"><code>95c5bec</code></a>\nflate: speed up inflate with 64-bit bit buffer, flat tables, and fast\nloop (#...</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/b1ea844cdeab20491d18aaf4c370ad8564a98c7d\"><code>b1ea844</code></a>\nzip: backport the Writer.AddFS and Writer.Copy fixes from archive/zip\n(<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1394\">#1394</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/fc8b1c74f9fef13add6cfa851ad2d7e85f68befd\"><code>fc8b1c7</code></a>\nfse: accept a last state update that reads past the stream start (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1387\">#1387</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/13dd64f864d50cec350362b808e7ca10ac605c19\"><code>13dd64f</code></a>\nflate: report io.ErrShortWrite when the underlying writer truncates\noutput (#...</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/125cd33564141fdd6d88bd675a12ce53f64f544a\"><code>125cd33</code></a>\nzstd: add assembly sequence encoder for amd64 and arm64 (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1384\">#1384</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/47aca017e71425e6c528438d41a755926da2198f\"><code>47aca01</code></a>\nzstd: use generic match length implementation (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1388\">#1388</a>)</li>\n<li><a\nhref=\"https://github.com/klauspost/compress/commit/e4d2d7d6c2ae2df7f91fa78d80c16d3bdfd4226b\"><code>e4d2d7d</code></a>\nzstd: release streaming reader on Decoder.Reset(nil) (<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1380\">#1380</a>)\n(<a\nhref=\"https://redirect.github.com/klauspost/compress/issues/1383\">#1383</a>)</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/klauspost/compress/compare/v1.20.5...v1.21.0\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\nUpdates `github.com/sqlc-dev/sqlc` from 1.30.0 to 1.31.1\n<details>\n<summary>Release notes</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/sqlc-dev/sqlc/releases\">github.com/sqlc-dev/sqlc's\nreleases</a>.</em></p>\n<blockquote>\n<h2>v1.31.1</h2>\n<h2>Bug Fixes</h2>\n<ul>\n<li>Remove go.mod replace directive that breaks <code>go install\n...@latest</code> (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4401\">#4401</a>)</li>\n<li>Downgrade github.com/ncruces/go-sqlite3 to v0.32.0 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4400\">#4400</a>)</li>\n</ul>\n<h2>Build</h2>\n<ul>\n<li>(deps) Bump github.com/jackc/pgx/v5 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4398\">#4398</a>)</li>\n</ul>\n<h2>v1.31.0</h2>\n<h2>Bug Fixes</h2>\n<ul>\n<li>Strip psql meta-commands from schema files (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4390\">#4390</a>)</li>\n<li>Emit pointers for nullable enum columns when\n<code>emit_pointers_for_null_types</code> is set (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4388\">#4388</a>)</li>\n<li>Map xid8 to pgtype.Uint64 for pgx/v5 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4387\">#4387</a>)</li>\n<li>Rename <code>:one</code> return variable when it conflicts with a\nparameter (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4383\">#4383</a>)</li>\n<li>Coerce SQLite JSONB output regardless of type casing (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4385\">#4385</a>)</li>\n<li>Dedupe <code>sqlc.arg</code> parameters wrapped in a type cast for\nMySQL (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4384\">#4384</a>)</li>\n<li>Preserve MySQL optimizer hints in generated query text (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4382\">#4382</a>)</li>\n<li>Catch invalid <code>ON CONFLICT DO UPDATE</code> column references\n(<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4366\">#4366</a>)</li>\n<li>Replace manual loop with <code>copy()</code> builtin (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4166\">#4166</a>)</li>\n<li>(native) Make MySQL connection check immediate on first attempt (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4254\">#4254</a>)</li>\n</ul>\n<h2>Documentation</h2>\n<ul>\n<li>Add link to community python plugin (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4157\">#4157</a>)</li>\n<li>Add Claude Code remote environment setup instructions (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4246\">#4246</a>)</li>\n<li>Add sqlc-gen-sqlx to community language support (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4371\">#4371</a>)</li>\n<li>Add GitHub Topic to the plugins page (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4258\">#4258</a>)</li>\n</ul>\n<h2>Features</h2>\n<ul>\n<li>(sqlfile) Add <code>sqlfile.Split</code> (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4146\">#4146</a>)</li>\n<li>(sqlite) Add database analyzer using ncruces/go-sqlite3 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4199\">#4199</a>)</li>\n<li>(ast) Implement comprehensive SQL AST formatting (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4205\">#4205</a>)</li>\n<li>(mysql) Improve AST formatting and add DELETE JOIN support (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4206\">#4206</a>)</li>\n<li>(sqlite) Add SQLite support to format tests (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4207\">#4207</a>)</li>\n<li>(expander) Add star expander for <code>SELECT *</code> and\n<code>RETURNING *</code> (PostgreSQL, MySQL, SQLite) (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4203\">#4203</a>)</li>\n<li>Add <code>SQLCEXPERIMENT</code> environment variable for\nexperimental features (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4228\">#4228</a>)</li>\n<li>Add native database support for e2e tests without Docker (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4236\">#4236</a>)</li>\n<li>(postgresql) Add analyzerv2 experiment for database-only analysis\n(<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4237\">#4237</a>)</li>\n<li>Graduate parsecmd experiment (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4253\">#4253</a>)</li>\n<li>Add parse subcommand with AST JSON output (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4240\">#4240</a>)</li>\n<li>Add ClickHouse support to <code>sqlc parse</code> (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4267\">#4267</a>)</li>\n<li>Add <code>sqlc-test-setup</code> command for database test\nenvironment setup (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4304\">#4304</a>)</li>\n</ul>\n<h2>Refactor</h2>\n<ul>\n<li>(ast) Rename Formatter interface to Dialect (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4208\">#4208</a>)</li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/a95e91d70ad9e1181253c333a1cfdd75ae4b95a5\"><code>a95e91d</code></a>\nRelease 1.31.1 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4407\">#4407</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/b4fe67f93c71f67f77d3c1fd9ec31078c80fc72f\"><code>b4fe67f</code></a>\nAdd changelog for 1.31.1 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4406\">#4406</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/428d4e617400601ca1c7a2f41b2bea77bf097701\"><code>428d4e6</code></a>\nRemove go.mod replace directive that breaks 'go install ...<a\nhref=\"https://github.com/latest\"><code>@​latest</code></a>' (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4401\">#4401</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/dadc7ed7c5ed4e07748dc2a568b13e7b5732555f\"><code>dadc7ed</code></a>\nDowngrade github.com/ncruces/go-sqlite3 to v0.32.0 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4400\">#4400</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/ca8dbe96b3b05f28454d28c1c6d12f9f8c7272b6\"><code>ca8dbe9</code></a>\nbuild(deps): bump github.com/jackc/pgx/v5 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4398\">#4398</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/0f82157ccc867511e1001779d781352902761d67\"><code>0f82157</code></a>\nRelease 1.31.0 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4394\">#4394</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/420f5e7ec633c5ee13a77e398ae2f3cec23dacf7\"><code>420f5e7</code></a>\nAdd changelog for 1.31.0 (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4392\">#4392</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/3e66a4ae536bc8d297ce9d5416c0e7832c8ec3eb\"><code>3e66a4a</code></a>\nUpdate CI workflow to remove paths-ignore (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4393\">#4393</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/394bdc796d06f47936a87c50ef98c08c3b4b3173\"><code>394bdc7</code></a>\nStrip psql meta-commands from schema files (fixes <a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4065\">#4065</a>)\n(<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4390\">#4390</a>)</li>\n<li><a\nhref=\"https://github.com/sqlc-dev/sqlc/commit/3e9e3d4a2b95e2cdc7aab31b9feab901e81ed4c6\"><code>3e9e3d4</code></a>\nUpgrade github.com/pingcap/tidb/pkg/parser (<a\nhref=\"https://redirect.github.com/sqlc-dev/sqlc/issues/4389\">#4389</a>)</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/sqlc-dev/sqlc/compare/v1.30.0...v1.31.1\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\nUpdates `golang.org/x/vuln` from 1.3.0 to 1.11.0\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/039e9e7ff8de846d324f0c5d818718b35cb10194\"><code>039e9e7</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/ef4cb2f7cae47fe3e21fc596455f694951867b29\"><code>ef4cb2f</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/e672cbe8fbc8c76e28fcb6db0efd9ce354e0dac5\"><code>e672cbe</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/709015412431dd2b5b28a53c06c70bc02d49074c\"><code>7090154</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/8fcedea455d953a0f8470e1f41420bb6f2e72665\"><code>8fcedea</code></a>\ncmd/govulncheck/integration: bump image version</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/ff4f1c5e865b8340087ab5700e5f1239179fe91c\"><code>ff4f1c5</code></a>\nall: upgrade go directive to at least 1.26.0 [generated]</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/617f44b718537dccdea1915395650e0529e3b72e\"><code>617f44b</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/19b0bb6a272792b9afa8a6983c3e9b9a1816947f\"><code>19b0bb6</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/3e6f44f962742443c11ae2261f02e0c917aeb2bc\"><code>3e6f44f</code></a>\ngo.mod: update golang.org/x dependencies</li>\n<li><a\nhref=\"https://github.com/golang/vuln/commit/c3d51cb346e2be8a84bdefeb620d398b3c8e7a43\"><code>c3d51cb</code></a>\nall: update to x/tools@0602b30930e3</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/golang/vuln/compare/v1.3.0...v1.11.0\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\n\nDependabot will resolve any conflicts with this PR as long as you don't\nalter it yourself. You can also trigger a rebase manually by commenting\n`@dependabot rebase`.\n\n[//]: # (dependabot-automerge-start)\n[//]: # (dependabot-automerge-end)\n\n---\n\n<details>\n<summary>Dependabot commands and options</summary>\n<br />\n\nYou can trigger Dependabot actions by commenting on this PR:\n- `@dependabot rebase` will rebase this PR\n- `@dependabot recreate` will recreate this PR, overwriting any edits\nthat have been made to it\n- `@dependabot show <dependency name> ignore conditions` will show all\nof the ignore conditions of the specified dependency\n- `@dependabot ignore <dependency name> major version` will close this\ngroup update PR and stop Dependabot creating any more for the specific\ndependency's major version (unless you unignore this specific\ndependency's major version or upgrade to it yourself)\n- `@dependabot ignore <dependency name> minor version` will close this\ngroup update PR and stop Dependabot creating any more for the specific\ndependency's minor version (unless you unignore this specific\ndependency's minor version or upgrade to it yourself)\n- `@dependabot ignore <dependency name>` will close this group update PR\nand stop Dependabot creating any more for the specific dependency\n(unless you unignore this specific dependency or upgrade to it yourself)\n- `@dependabot unignore <dependency name>` will remove all of the ignore\nconditions of the specified dependency\n- `@dependabot unignore <dependency name> <ignore condition>` will\nremove the ignore condition of the specified dependency and ignore\nconditions\n\n\n</details>\n\n---------\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Alex Freidah <alex.freidah@gmail.com>",
+          "timestamp": "2026-12-19T05:46:07Z",
+          "url": "https://github.com/afreidah/s3-orchestrator/commit/a717b60055f273e0c28f0d392c942ec80dc1df51"
+        },
+        "date": 1797670875758,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkPool_AcquireRelease (github.com/afreidah/s3-orchestrator/internal/admission)",
+            "value": 67.46,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "17603978 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease (github.com/afreidah/s3-orchestrator/internal/admission) - ns/op",
+            "value": 67.46,
+            "unit": "ns/op",
+            "extra": "17603978 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease (github.com/afreidah/s3-orchestrator/internal/admission) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "17603978 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease (github.com/afreidah/s3-orchestrator/internal/admission) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "17603978 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease_Concurrent (github.com/afreidah/s3-orchestrator/internal/admission)",
+            "value": 153.2,
+            "unit": "ns/op\t       1 B/op\t       0 allocs/op",
+            "extra": "7800548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease_Concurrent (github.com/afreidah/s3-orchestrator/internal/admission) - ns/op",
+            "value": 153.2,
+            "unit": "ns/op",
+            "extra": "7800548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease_Concurrent (github.com/afreidah/s3-orchestrator/internal/admission) - B/op",
+            "value": 1,
+            "unit": "B/op",
+            "extra": "7800548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPool_AcquireRelease_Concurrent (github.com/afreidah/s3-orchestrator/internal/admission) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "7800548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Closed (github.com/afreidah/s3-orchestrator/internal/breaker)",
+            "value": 17.9,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "65940210 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Closed (github.com/afreidah/s3-orchestrator/internal/breaker) - ns/op",
+            "value": 17.9,
+            "unit": "ns/op",
+            "extra": "65940210 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Closed (github.com/afreidah/s3-orchestrator/internal/breaker) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "65940210 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Closed (github.com/afreidah/s3-orchestrator/internal/breaker) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "65940210 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPostCheck_Success (github.com/afreidah/s3-orchestrator/internal/breaker)",
+            "value": 35.15,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "32532272 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPostCheck_Success (github.com/afreidah/s3-orchestrator/internal/breaker) - ns/op",
+            "value": 35.15,
+            "unit": "ns/op",
+            "extra": "32532272 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPostCheck_Success (github.com/afreidah/s3-orchestrator/internal/breaker) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "32532272 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPostCheck_Success (github.com/afreidah/s3-orchestrator/internal/breaker) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "32532272 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPrePostCheck_RoundTrip (github.com/afreidah/s3-orchestrator/internal/breaker)",
+            "value": 52.09,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "21781178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPrePostCheck_RoundTrip (github.com/afreidah/s3-orchestrator/internal/breaker) - ns/op",
+            "value": 52.09,
+            "unit": "ns/op",
+            "extra": "21781178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPrePostCheck_RoundTrip (github.com/afreidah/s3-orchestrator/internal/breaker) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "21781178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPrePostCheck_RoundTrip (github.com/afreidah/s3-orchestrator/internal/breaker) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "21781178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Concurrent (github.com/afreidah/s3-orchestrator/internal/breaker)",
+            "value": 54.51,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "22360768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Concurrent (github.com/afreidah/s3-orchestrator/internal/breaker) - ns/op",
+            "value": 54.51,
+            "unit": "ns/op",
+            "extra": "22360768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Concurrent (github.com/afreidah/s3-orchestrator/internal/breaker) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "22360768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPreCheck_Concurrent (github.com/afreidah/s3-orchestrator/internal/breaker) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "22360768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/cache)",
+            "value": 79.58,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "15059472 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/cache) - ns/op",
+            "value": 79.58,
+            "unit": "ns/op",
+            "extra": "15059472 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/cache) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "15059472 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/cache) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "15059472 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/cache)",
+            "value": 26.54,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "45364276 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/cache) - ns/op",
+            "value": 26.54,
+            "unit": "ns/op",
+            "extra": "45364276 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/cache) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "45364276 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/cache) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "45364276 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put (github.com/afreidah/s3-orchestrator/internal/cache)",
+            "value": 251.2,
+            "unit": "ns/op\t     208 B/op\t       3 allocs/op",
+            "extra": "4714490 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put (github.com/afreidah/s3-orchestrator/internal/cache) - ns/op",
+            "value": 251.2,
+            "unit": "ns/op",
+            "extra": "4714490 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put (github.com/afreidah/s3-orchestrator/internal/cache) - B/op",
+            "value": 208,
+            "unit": "B/op",
+            "extra": "4714490 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put (github.com/afreidah/s3-orchestrator/internal/cache) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "4714490 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put_Eviction (github.com/afreidah/s3-orchestrator/internal/cache)",
+            "value": 262.1,
+            "unit": "ns/op\t     208 B/op\t       3 allocs/op",
+            "extra": "4525738 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put_Eviction (github.com/afreidah/s3-orchestrator/internal/cache) - ns/op",
+            "value": 262.1,
+            "unit": "ns/op",
+            "extra": "4525738 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put_Eviction (github.com/afreidah/s3-orchestrator/internal/cache) - B/op",
+            "value": 208,
+            "unit": "B/op",
+            "extra": "4525738 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Put_Eviction (github.com/afreidah/s3-orchestrator/internal/cache) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "4525738 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Concurrent_ReadWrite (github.com/afreidah/s3-orchestrator/internal/cache)",
+            "value": 153.3,
+            "unit": "ns/op\t      20 B/op\t       0 allocs/op",
+            "extra": "7761296 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Concurrent_ReadWrite (github.com/afreidah/s3-orchestrator/internal/cache) - ns/op",
+            "value": 153.3,
+            "unit": "ns/op",
+            "extra": "7761296 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Concurrent_ReadWrite (github.com/afreidah/s3-orchestrator/internal/cache) - B/op",
+            "value": 20,
+            "unit": "B/op",
+            "extra": "7761296 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMemoryCache_Concurrent_ReadWrite (github.com/afreidah/s3-orchestrator/internal/cache) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "7761296 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompress (github.com/afreidah/s3-orchestrator/internal/compression)",
+            "value": 1388179,
+            "unit": "ns/op\t3021.44 MB/s\t   30782 B/op\t      29 allocs/op",
+            "extra": "836 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompress (github.com/afreidah/s3-orchestrator/internal/compression) - ns/op",
+            "value": 1388179,
+            "unit": "ns/op",
+            "extra": "836 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompress (github.com/afreidah/s3-orchestrator/internal/compression) - MB/s",
+            "value": 3021.44,
+            "unit": "MB/s",
+            "extra": "836 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompress (github.com/afreidah/s3-orchestrator/internal/compression) - B/op",
+            "value": 30782,
+            "unit": "B/op",
+            "extra": "836 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompress (github.com/afreidah/s3-orchestrator/internal/compression) - allocs/op",
+            "value": 29,
+            "unit": "allocs/op",
+            "extra": "836 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompress (github.com/afreidah/s3-orchestrator/internal/compression)",
+            "value": 1266004,
+            "unit": "ns/op\t3313.03 MB/s\t 4229546 B/op\t      24 allocs/op",
+            "extra": "878 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompress (github.com/afreidah/s3-orchestrator/internal/compression) - ns/op",
+            "value": 1266004,
+            "unit": "ns/op",
+            "extra": "878 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompress (github.com/afreidah/s3-orchestrator/internal/compression) - MB/s",
+            "value": 3313.03,
+            "unit": "MB/s",
+            "extra": "878 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompress (github.com/afreidah/s3-orchestrator/internal/compression) - B/op",
+            "value": 4229546,
+            "unit": "B/op",
+            "extra": "878 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompress (github.com/afreidah/s3-orchestrator/internal/compression) - allocs/op",
+            "value": 24,
+            "unit": "allocs/op",
+            "extra": "878 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressParallel (github.com/afreidah/s3-orchestrator/internal/compression)",
+            "value": 7885467,
+            "unit": "ns/op\t 531.90 MB/s\t 3871754 B/op\t      46 allocs/op",
+            "extra": "156 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - ns/op",
+            "value": 7885467,
+            "unit": "ns/op",
+            "extra": "156 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - MB/s",
+            "value": 531.9,
+            "unit": "MB/s",
+            "extra": "156 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - B/op",
+            "value": 3871754,
+            "unit": "B/op",
+            "extra": "156 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - allocs/op",
+            "value": 46,
+            "unit": "allocs/op",
+            "extra": "156 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompressParallel (github.com/afreidah/s3-orchestrator/internal/compression)",
+            "value": 1935660,
+            "unit": "ns/op\t2166.86 MB/s\t 5057990 B/op\t      31 allocs/op",
+            "extra": "609 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - ns/op",
+            "value": 1935660,
+            "unit": "ns/op",
+            "extra": "609 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - MB/s",
+            "value": 2166.86,
+            "unit": "MB/s",
+            "extra": "609 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - B/op",
+            "value": 5057990,
+            "unit": "B/op",
+            "extra": "609 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecompressParallel (github.com/afreidah/s3-orchestrator/internal/compression) - allocs/op",
+            "value": 31,
+            "unit": "allocs/op",
+            "extra": "609 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressIncompressible (github.com/afreidah/s3-orchestrator/internal/compression)",
+            "value": 3107409,
+            "unit": "ns/op\t1349.78 MB/s\t         1.000 ratio\t16549688 B/op\t      46 allocs/op",
+            "extra": "370 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressIncompressible (github.com/afreidah/s3-orchestrator/internal/compression) - ns/op",
+            "value": 3107409,
+            "unit": "ns/op",
+            "extra": "370 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressIncompressible (github.com/afreidah/s3-orchestrator/internal/compression) - MB/s",
+            "value": 1349.78,
+            "unit": "MB/s",
+            "extra": "370 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressIncompressible (github.com/afreidah/s3-orchestrator/internal/compression) - ratio",
+            "value": 1,
+            "unit": "ratio",
+            "extra": "370 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressIncompressible (github.com/afreidah/s3-orchestrator/internal/compression) - B/op",
+            "value": 16549688,
+            "unit": "B/op",
+            "extra": "370 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressIncompressible (github.com/afreidah/s3-orchestrator/internal/compression) - allocs/op",
+            "value": 46,
+            "unit": "allocs/op",
+            "extra": "370 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressLogLike (github.com/afreidah/s3-orchestrator/internal/compression)",
+            "value": 18349573,
+            "unit": "ns/op\t 228.58 MB/s\t         0.1849 ratio\t 3733427 B/op\t      46 allocs/op",
+            "extra": "64 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressLogLike (github.com/afreidah/s3-orchestrator/internal/compression) - ns/op",
+            "value": 18349573,
+            "unit": "ns/op",
+            "extra": "64 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressLogLike (github.com/afreidah/s3-orchestrator/internal/compression) - MB/s",
+            "value": 228.58,
+            "unit": "MB/s",
+            "extra": "64 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressLogLike (github.com/afreidah/s3-orchestrator/internal/compression) - ratio",
+            "value": 0.1849,
+            "unit": "ratio",
+            "extra": "64 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressLogLike (github.com/afreidah/s3-orchestrator/internal/compression) - B/op",
+            "value": 3733427,
+            "unit": "B/op",
+            "extra": "64 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCompressLogLike (github.com/afreidah/s3-orchestrator/internal/compression) - allocs/op",
+            "value": 46,
+            "unit": "allocs/op",
+            "extra": "64 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits (github.com/afreidah/s3-orchestrator/internal/counter)",
+            "value": 157.5,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "7861304 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits (github.com/afreidah/s3-orchestrator/internal/counter) - ns/op",
+            "value": 157.5,
+            "unit": "ns/op",
+            "extra": "7861304 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits (github.com/afreidah/s3-orchestrator/internal/counter) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "7861304 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits (github.com/afreidah/s3-orchestrator/internal/counter) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "7861304 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits_Parallel (github.com/afreidah/s3-orchestrator/internal/counter)",
+            "value": 87.12,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "14882848 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits_Parallel (github.com/afreidah/s3-orchestrator/internal/counter) - ns/op",
+            "value": 87.12,
+            "unit": "ns/op",
+            "extra": "14882848 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits_Parallel (github.com/afreidah/s3-orchestrator/internal/counter) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "14882848 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_WithinLimits_Parallel (github.com/afreidah/s3-orchestrator/internal/counter) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "14882848 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_Record (github.com/afreidah/s3-orchestrator/internal/counter)",
+            "value": 198.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "6018444 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_Record (github.com/afreidah/s3-orchestrator/internal/counter) - ns/op",
+            "value": 198.6,
+            "unit": "ns/op",
+            "extra": "6018444 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_Record (github.com/afreidah/s3-orchestrator/internal/counter) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "6018444 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageTracker_Record (github.com/afreidah/s3-orchestrator/internal/counter) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "6018444 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 289096,
+            "unit": "ns/op\t3627.09 MB/s\t  141073 B/op\t      10 allocs/op",
+            "extra": "3988 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 289096,
+            "unit": "ns/op",
+            "extra": "3988 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - MB/s",
+            "value": 3627.09,
+            "unit": "MB/s",
+            "extra": "3988 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 141073,
+            "unit": "B/op",
+            "extra": "3988 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "3988 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 309264,
+            "unit": "ns/op\t3390.55 MB/s\t  141089 B/op\t      11 allocs/op",
+            "extra": "4058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 309264,
+            "unit": "ns/op",
+            "extra": "4058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - MB/s",
+            "value": 3390.55,
+            "unit": "MB/s",
+            "extra": "4058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 141089,
+            "unit": "B/op",
+            "extra": "4058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 11,
+            "unit": "allocs/op",
+            "extra": "4058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRoundTrip (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 1102767,
+            "unit": "ns/op\t 950.86 MB/s\t 2522070 B/op\t      47 allocs/op",
+            "extra": "1064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRoundTrip (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 1102767,
+            "unit": "ns/op",
+            "extra": "1064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRoundTrip (github.com/afreidah/s3-orchestrator/internal/encryption) - MB/s",
+            "value": 950.86,
+            "unit": "MB/s",
+            "extra": "1064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRoundTrip (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 2522070,
+            "unit": "B/op",
+            "extra": "1064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRoundTrip (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 47,
+            "unit": "allocs/op",
+            "extra": "1064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 8.027,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "149388231 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 8.027,
+            "unit": "ns/op",
+            "extra": "149388231 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "149388231 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "149388231 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce_Sequential (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 7977,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "151888 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce_Sequential (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 7977,
+            "unit": "ns/op",
+            "extra": "151888 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce_Sequential (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "151888 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveNonce_Sequential (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "151888 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 264568,
+            "unit": "ns/op\t    1503 B/op\t       6 allocs/op",
+            "extra": "4542 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 264568,
+            "unit": "ns/op",
+            "extra": "4542 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 1503,
+            "unit": "B/op",
+            "extra": "4542 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEncryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "4542 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption)",
+            "value": 259798,
+            "unit": "ns/op\t    1519 B/op\t       6 allocs/op",
+            "extra": "4545 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption) - ns/op",
+            "value": 259798,
+            "unit": "ns/op",
+            "extra": "4545 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption) - B/op",
+            "value": 1519,
+            "unit": "B/op",
+            "extra": "4545 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecryptReader_StreamingAllocs (github.com/afreidah/s3-orchestrator/internal/encryption) - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "4545 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit)",
+            "value": 201.5,
+            "unit": "ns/op\t     480 B/op\t       2 allocs/op",
+            "extra": "5930719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit) - ns/op",
+            "value": 201.5,
+            "unit": "ns/op",
+            "extra": "5930719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit) - B/op",
+            "value": 480,
+            "unit": "B/op",
+            "extra": "5930719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "5930719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithoutCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit)",
+            "value": 99.85,
+            "unit": "ns/op\t     160 B/op\t       1 allocs/op",
+            "extra": "12306616 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithoutCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit) - ns/op",
+            "value": 99.85,
+            "unit": "ns/op",
+            "extra": "12306616 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithoutCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit) - B/op",
+            "value": 160,
+            "unit": "B/op",
+            "extra": "12306616 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_WithoutCallback (github.com/afreidah/s3-orchestrator/internal/observe/audit) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "12306616 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_Concurrent (github.com/afreidah/s3-orchestrator/internal/observe/audit)",
+            "value": 61.12,
+            "unit": "ns/op\t     160 B/op\t       1 allocs/op",
+            "extra": "16372344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_Concurrent (github.com/afreidah/s3-orchestrator/internal/observe/audit) - ns/op",
+            "value": 61.12,
+            "unit": "ns/op",
+            "extra": "16372344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_Concurrent (github.com/afreidah/s3-orchestrator/internal/observe/audit) - B/op",
+            "value": 160,
+            "unit": "B/op",
+            "extra": "16372344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLog_Concurrent (github.com/afreidah/s3-orchestrator/internal/observe/audit) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "16372344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/4KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 33.62,
+            "unit": "ns/op\t121815.49 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "35714871 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/4KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 33.62,
+            "unit": "ns/op",
+            "extra": "35714871 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/4KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 121815.49,
+            "unit": "MB/s",
+            "extra": "35714871 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/4KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "35714871 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/4KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "35714871 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 34.26,
+            "unit": "ns/op\t1912815.08 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "37278712 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 34.26,
+            "unit": "ns/op",
+            "extra": "37278712 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 1912815.08,
+            "unit": "MB/s",
+            "extra": "37278712 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "37278712 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "37278712 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 33.97,
+            "unit": "ns/op\t30872204.64 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "34342338 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 33.97,
+            "unit": "ns/op",
+            "extra": "34342338 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 30872204.64,
+            "unit": "MB/s",
+            "extra": "34342338 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "34342338 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "34342338 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 22.84,
+            "unit": "ns/op\t734685056.19 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "52403433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 22.84,
+            "unit": "ns/op",
+            "extra": "52403433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 734685056.19,
+            "unit": "MB/s",
+            "extra": "52403433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "52403433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIOCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "52403433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 67459,
+            "unit": "ns/op\t 971.49 MB/s\t  204468 B/op\t      31 allocs/op",
+            "extra": "17935 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 67459,
+            "unit": "ns/op",
+            "extra": "17935 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 971.49,
+            "unit": "MB/s",
+            "extra": "17935 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 204468,
+            "unit": "B/op",
+            "extra": "17935 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/64KB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 31,
+            "unit": "allocs/op",
+            "extra": "17935 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/1MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 767655,
+            "unit": "ns/op\t1365.95 MB/s\t 3277638 B/op\t      40 allocs/op",
+            "extra": "1600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/1MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 767655,
+            "unit": "ns/op",
+            "extra": "1600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/1MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 1365.95,
+            "unit": "MB/s",
+            "extra": "1600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/1MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 3277638,
+            "unit": "B/op",
+            "extra": "1600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/1MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 40,
+            "unit": "allocs/op",
+            "extra": "1600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/16MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra)",
+            "value": 8978525,
+            "unit": "ns/op\t1868.59 MB/s\t53003442 B/op\t      50 allocs/op",
+            "extra": "130 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/16MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - ns/op",
+            "value": 8978525,
+            "unit": "ns/op",
+            "extra": "130 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/16MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - MB/s",
+            "value": 1868.59,
+            "unit": "MB/s",
+            "extra": "130 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/16MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - B/op",
+            "value": 53003442,
+            "unit": "B/op",
+            "extra": "130 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkStreamCopy/16MB (github.com/afreidah/s3-orchestrator/internal/proxy/infra) - allocs/op",
+            "value": 50,
+            "unit": "allocs/op",
+            "extra": "130 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/proxy/object)",
+            "value": 78.59,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "15193737 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/proxy/object) - ns/op",
+            "value": 78.59,
+            "unit": "ns/op",
+            "extra": "15193737 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/proxy/object) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "15193737 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Hit (github.com/afreidah/s3-orchestrator/internal/proxy/object) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "15193737 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/proxy/object)",
+            "value": 27.78,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "43378720 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/proxy/object) - ns/op",
+            "value": 27.78,
+            "unit": "ns/op",
+            "extra": "43378720 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/proxy/object) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "43378720 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Get_Miss (github.com/afreidah/s3-orchestrator/internal/proxy/object) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "43378720 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Set (github.com/afreidah/s3-orchestrator/internal/proxy/object)",
+            "value": 114.3,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "10408249 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Set (github.com/afreidah/s3-orchestrator/internal/proxy/object) - ns/op",
+            "value": 114.3,
+            "unit": "ns/op",
+            "extra": "10408249 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Set (github.com/afreidah/s3-orchestrator/internal/proxy/object) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "10408249 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Set (github.com/afreidah/s3-orchestrator/internal/proxy/object) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "10408249 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_ReadHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object)",
+            "value": 131.2,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "9179936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_ReadHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object) - ns/op",
+            "value": 131.2,
+            "unit": "ns/op",
+            "extra": "9179936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_ReadHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "9179936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_ReadHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "9179936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_WriteHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object)",
+            "value": 110.1,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "10912524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_WriteHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object) - ns/op",
+            "value": 110.1,
+            "unit": "ns/op",
+            "extra": "10912524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_WriteHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "10912524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Concurrent_WriteHeavy (github.com/afreidah/s3-orchestrator/internal/proxy/object) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "10912524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Contention_GetSetDelete (github.com/afreidah/s3-orchestrator/internal/proxy/object)",
+            "value": 120.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "9820053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Contention_GetSetDelete (github.com/afreidah/s3-orchestrator/internal/proxy/object) - ns/op",
+            "value": 120.6,
+            "unit": "ns/op",
+            "extra": "9820053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Contention_GetSetDelete (github.com/afreidah/s3-orchestrator/internal/proxy/object) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "9820053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLocationCache_Contention_GetSetDelete (github.com/afreidah/s3-orchestrator/internal/proxy/object) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "9820053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=1000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite)",
+            "value": 142761,
+            "unit": "ns/op\t   10096 B/op\t      95 allocs/op",
+            "extra": "7873 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=1000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - ns/op",
+            "value": 142761,
+            "unit": "ns/op",
+            "extra": "7873 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=1000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - B/op",
+            "value": 10096,
+            "unit": "B/op",
+            "extra": "7873 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=1000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - allocs/op",
+            "value": 95,
+            "unit": "allocs/op",
+            "extra": "7873 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=10000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite)",
+            "value": 143163,
+            "unit": "ns/op\t   10096 B/op\t      95 allocs/op",
+            "extra": "8251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=10000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - ns/op",
+            "value": 143163,
+            "unit": "ns/op",
+            "extra": "8251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=10000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - B/op",
+            "value": 10096,
+            "unit": "B/op",
+            "extra": "8251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=10000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - allocs/op",
+            "value": 95,
+            "unit": "allocs/op",
+            "extra": "8251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite)",
+            "value": 144413,
+            "unit": "ns/op\t   10096 B/op\t      95 allocs/op",
+            "extra": "7802 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - ns/op",
+            "value": 144413,
+            "unit": "ns/op",
+            "extra": "7802 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - B/op",
+            "value": 10096,
+            "unit": "B/op",
+            "extra": "7802 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=8 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - allocs/op",
+            "value": 95,
+            "unit": "allocs/op",
+            "extra": "7802 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=100000 (github.com/afreidah/s3-orchestrator/internal/store/sqlite)",
+            "value": 4301240,
+            "unit": "ns/op\t 1471763 B/op\t    6068 allocs/op",
+            "extra": "278 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=100000 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - ns/op",
+            "value": 4301240,
+            "unit": "ns/op",
+            "extra": "278 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=100000 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - B/op",
+            "value": 1471763,
+            "unit": "B/op",
+            "extra": "278 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkListObjectsDelimited/keys=100000/dirs=100000 (github.com/afreidah/s3-orchestrator/internal/store/sqlite) - allocs/op",
+            "value": 6068,
+            "unit": "allocs/op",
+            "extra": "278 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 4474,
+            "unit": "ns/op\t    2152 B/op\t      27 allocs/op",
+            "extra": "259716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 4474,
+            "unit": "ns/op",
+            "extra": "259716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 2152,
+            "unit": "B/op",
+            "extra": "259716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 27,
+            "unit": "allocs/op",
+            "extra": "259716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveSigningKey (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 1519,
+            "unit": "ns/op\t     336 B/op\t       8 allocs/op",
+            "extra": "794865 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveSigningKey (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 1519,
+            "unit": "ns/op",
+            "extra": "794865 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveSigningKey (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 336,
+            "unit": "B/op",
+            "extra": "794865 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDeriveSigningKey (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "794865 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/map (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 211.1,
+            "unit": "ns/op\t     336 B/op\t       2 allocs/op",
+            "extra": "5693877 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/map (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 211.1,
+            "unit": "ns/op",
+            "extra": "5693877 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/map (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 336,
+            "unit": "B/op",
+            "extra": "5693877 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/map (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "5693877 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/direct (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 41.8,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "28472390 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/direct (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 41.8,
+            "unit": "ns/op",
+            "extra": "28472390 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/direct (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "28472390 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseSigV4Fields/direct (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "28472390 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAuthenticateAndResolveBucket (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 4424,
+            "unit": "ns/op\t    2104 B/op\t      26 allocs/op",
+            "extra": "265974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAuthenticateAndResolveBucket (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 4424,
+            "unit": "ns/op",
+            "extra": "265974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAuthenticateAndResolveBucket (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 2104,
+            "unit": "B/op",
+            "extra": "265974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAuthenticateAndResolveBucket (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 26,
+            "unit": "allocs/op",
+            "extra": "265974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/0_params (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 4495,
+            "unit": "ns/op\t    2152 B/op\t      27 allocs/op",
+            "extra": "267480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/0_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 4495,
+            "unit": "ns/op",
+            "extra": "267480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/0_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 2152,
+            "unit": "B/op",
+            "extra": "267480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/0_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 27,
+            "unit": "allocs/op",
+            "extra": "267480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/5_params (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 7007,
+            "unit": "ns/op\t    3240 B/op\t      45 allocs/op",
+            "extra": "188485 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/5_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 7007,
+            "unit": "ns/op",
+            "extra": "188485 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/5_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 3240,
+            "unit": "B/op",
+            "extra": "188485 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/5_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 45,
+            "unit": "allocs/op",
+            "extra": "188485 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/20_params (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 14647,
+            "unit": "ns/op\t    8792 B/op\t     100 allocs/op",
+            "extra": "81852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/20_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 14647,
+            "unit": "ns/op",
+            "extra": "81852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/20_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 8792,
+            "unit": "B/op",
+            "extra": "81852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifySigV4_WithQueryParams/20_params (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 100,
+            "unit": "allocs/op",
+            "extra": "81852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildCanonicalRequest (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 1699,
+            "unit": "ns/op\t    1016 B/op\t       9 allocs/op",
+            "extra": "657481 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildCanonicalRequest (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 1699,
+            "unit": "ns/op",
+            "extra": "657481 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildCanonicalRequest (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 1016,
+            "unit": "B/op",
+            "extra": "657481 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildCanonicalRequest (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 9,
+            "unit": "allocs/op",
+            "extra": "657481 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifyPresignedSigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 8275,
+            "unit": "ns/op\t    3984 B/op\t      56 allocs/op",
+            "extra": "145474 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifyPresignedSigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 8275,
+            "unit": "ns/op",
+            "extra": "145474 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifyPresignedSigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 3984,
+            "unit": "B/op",
+            "extra": "145474 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkVerifyPresignedSigV4 (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 56,
+            "unit": "allocs/op",
+            "extra": "145474 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/1_bucket (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 27.68,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "42805442 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/1_bucket (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 27.68,
+            "unit": "ns/op",
+            "extra": "42805442 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/1_bucket (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "42805442 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/1_bucket (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "42805442 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/5_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 31.61,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "37305824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/5_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 31.61,
+            "unit": "ns/op",
+            "extra": "37305824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/5_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "37305824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/5_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "37305824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/20_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 31.99,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "37078974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/20_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 31.99,
+            "unit": "ns/op",
+            "extra": "37078974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/20_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "37078974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSecretAuth/20_buckets (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "37078974 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/known (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 4457,
+            "unit": "ns/op\t    2104 B/op\t      26 allocs/op",
+            "extra": "258840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/known (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 4457,
+            "unit": "ns/op",
+            "extra": "258840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/known (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 2104,
+            "unit": "B/op",
+            "extra": "258840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/known (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 26,
+            "unit": "allocs/op",
+            "extra": "258840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/unknown (github.com/afreidah/s3-orchestrator/internal/transport/auth)",
+            "value": 4356,
+            "unit": "ns/op\t    2088 B/op\t      27 allocs/op",
+            "extra": "273354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/unknown (github.com/afreidah/s3-orchestrator/internal/transport/auth) - ns/op",
+            "value": 4356,
+            "unit": "ns/op",
+            "extra": "273354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/unknown (github.com/afreidah/s3-orchestrator/internal/transport/auth) - B/op",
+            "value": 2088,
+            "unit": "B/op",
+            "extra": "273354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSigV4KnownVsUnknown/unknown (github.com/afreidah/s3-orchestrator/internal/transport/auth) - allocs/op",
+            "value": 27,
+            "unit": "allocs/op",
+            "extra": "273354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_SingleIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil)",
+            "value": 187.5,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "6407970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_SingleIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - ns/op",
+            "value": 187.5,
+            "unit": "ns/op",
+            "extra": "6407970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_SingleIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "6407970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_SingleIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "6407970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_MultiIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil)",
+            "value": 187.3,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "6409633 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_MultiIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - ns/op",
+            "value": 187.3,
+            "unit": "ns/op",
+            "extra": "6409633 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_MultiIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "6409633 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_MultiIP (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "6409633 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_Concurrent (github.com/afreidah/s3-orchestrator/internal/transport/httputil)",
+            "value": 273.4,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "4327992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_Concurrent (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - ns/op",
+            "value": 273.4,
+            "unit": "ns/op",
+            "extra": "4327992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_Concurrent (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "4327992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRateLimiter_Allow_Concurrent (github.com/afreidah/s3-orchestrator/internal/transport/httputil) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "4327992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_only (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 31.13,
+            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
+            "extra": "36775254 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_only (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 31.13,
+            "unit": "ns/op",
+            "extra": "36775254 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_only (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 32,
+            "unit": "B/op",
+            "extra": "36775254 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_only (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "36775254 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_and_key (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 33.88,
+            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
+            "extra": "35471502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_and_key (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 33.88,
+            "unit": "ns/op",
+            "extra": "35471502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_and_key (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 32,
+            "unit": "B/op",
+            "extra": "35471502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/bucket_and_key (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "35471502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/deep_path (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 33.28,
+            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
+            "extra": "35194428 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/deep_path (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 33.28,
+            "unit": "ns/op",
+            "extra": "35194428 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/deep_path (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 32,
+            "unit": "B/op",
+            "extra": "35194428 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePath/deep_path (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "35194428 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_32 (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 43.42,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "27224422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_32 (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 43.42,
+            "unit": "ns/op",
+            "extra": "27224422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_32 (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "27224422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_32 (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "27224422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_64 (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 84.06,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "14238896 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_64 (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 84.06,
+            "unit": "ns/op",
+            "extra": "14238896 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_64 (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "14238896 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/valid_64 (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "14238896 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/invalid_chars (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 18,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "67385065 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/invalid_chars (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 18,
+            "unit": "ns/op",
+            "extra": "67385065 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/invalid_chars (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "67385065 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/invalid_chars (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "67385065 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/empty (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 1.33,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "986595074 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/empty (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 1.33,
+            "unit": "ns/op",
+            "extra": "986595074 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/empty (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "986595074 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidRequestID/empty (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "986595074 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/no_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 234.2,
+            "unit": "ns/op\t      48 B/op\t       3 allocs/op",
+            "extra": "5115422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/no_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 234.2,
+            "unit": "ns/op",
+            "extra": "5115422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/no_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "5115422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/no_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "5115422 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/3_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 662.3,
+            "unit": "ns/op\t     432 B/op\t       8 allocs/op",
+            "extra": "1814673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/3_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 662.3,
+            "unit": "ns/op",
+            "extra": "1814673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/3_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 432,
+            "unit": "B/op",
+            "extra": "1814673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/3_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "1814673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/10_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 1783,
+            "unit": "ns/op\t    1160 B/op\t      18 allocs/op",
+            "extra": "656817 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/10_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 1783,
+            "unit": "ns/op",
+            "extra": "656817 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/10_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 1160,
+            "unit": "B/op",
+            "extra": "656817 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/10_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 18,
+            "unit": "allocs/op",
+            "extra": "656817 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/50_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 7896,
+            "unit": "ns/op\t    5320 B/op\t      62 allocs/op",
+            "extra": "151045 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/50_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 7896,
+            "unit": "ns/op",
+            "extra": "151045 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/50_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 5320,
+            "unit": "B/op",
+            "extra": "151045 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractUserMetadata/50_meta (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 62,
+            "unit": "allocs/op",
+            "extra": "151045 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/small_2keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 70.77,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "17029336 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/small_2keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 70.77,
+            "unit": "ns/op",
+            "extra": "17029336 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/small_2keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "17029336 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/small_2keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "17029336 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/large_20keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 479,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "2509099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/large_20keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 479,
+            "unit": "ns/op",
+            "extra": "2509099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/large_20keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "2509099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUserMetadata/large_20keys (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "2509099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteS3Error (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 3356,
+            "unit": "ns/op\t    5636 B/op\t      19 allocs/op",
+            "extra": "346194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteS3Error (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 3356,
+            "unit": "ns/op",
+            "extra": "346194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteS3Error (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 5636,
+            "unit": "B/op",
+            "extra": "346194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteS3Error (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 19,
+            "unit": "allocs/op",
+            "extra": "346194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/10_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 17268,
+            "unit": "ns/op\t    7998 B/op\t      32 allocs/op",
+            "extra": "68918 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/10_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 17268,
+            "unit": "ns/op",
+            "extra": "68918 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/10_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 7998,
+            "unit": "B/op",
+            "extra": "68918 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/10_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 32,
+            "unit": "allocs/op",
+            "extra": "68918 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/100_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 128326,
+            "unit": "ns/op\t   24764 B/op\t     124 allocs/op",
+            "extra": "9020 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/100_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 128326,
+            "unit": "ns/op",
+            "extra": "9020 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/100_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 24764,
+            "unit": "B/op",
+            "extra": "9020 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/100_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 124,
+            "unit": "allocs/op",
+            "extra": "9020 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/1000_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 1229234,
+            "unit": "ns/op\t  190823 B/op\t    1024 allocs/op",
+            "extra": "964 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/1000_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 1229234,
+            "unit": "ns/op",
+            "extra": "964 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/1000_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 190823,
+            "unit": "B/op",
+            "extra": "964 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteXML_ListV2/1000_objects (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 1024,
+            "unit": "allocs/op",
+            "extra": "964 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildListContents/1000_objects_3_prefixes (github.com/afreidah/s3-orchestrator/internal/transport/s3api)",
+            "value": 84452,
+            "unit": "ns/op\t   97776 B/op\t    1002 allocs/op",
+            "extra": "14216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildListContents/1000_objects_3_prefixes (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - ns/op",
+            "value": 84452,
+            "unit": "ns/op",
+            "extra": "14216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildListContents/1000_objects_3_prefixes (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - B/op",
+            "value": 97776,
+            "unit": "B/op",
+            "extra": "14216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBuildListContents/1000_objects_3_prefixes (github.com/afreidah/s3-orchestrator/internal/transport/s3api) - allocs/op",
+            "value": 1002,
+            "unit": "allocs/op",
+            "extra": "14216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_InvalidKey (github.com/afreidah/s3-orchestrator/internal/transport/ui)",
+            "value": 19592,
+            "unit": "ns/op\t    9529 B/op\t      53 allocs/op",
+            "extra": "62360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_InvalidKey (github.com/afreidah/s3-orchestrator/internal/transport/ui) - ns/op",
+            "value": 19592,
+            "unit": "ns/op",
+            "extra": "62360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_InvalidKey (github.com/afreidah/s3-orchestrator/internal/transport/ui) - B/op",
+            "value": 9529,
+            "unit": "B/op",
+            "extra": "62360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_InvalidKey (github.com/afreidah/s3-orchestrator/internal/transport/ui) - allocs/op",
+            "value": 53,
+            "unit": "allocs/op",
+            "extra": "62360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_ValidKeyWrongSecret (github.com/afreidah/s3-orchestrator/internal/transport/ui)",
+            "value": 20518,
+            "unit": "ns/op\t    9532 B/op\t      53 allocs/op",
+            "extra": "57483 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_ValidKeyWrongSecret (github.com/afreidah/s3-orchestrator/internal/transport/ui) - ns/op",
+            "value": 20518,
+            "unit": "ns/op",
+            "extra": "57483 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_ValidKeyWrongSecret (github.com/afreidah/s3-orchestrator/internal/transport/ui) - B/op",
+            "value": 9532,
+            "unit": "B/op",
+            "extra": "57483 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogin_ValidKeyWrongSecret (github.com/afreidah/s3-orchestrator/internal/transport/ui) - allocs/op",
+            "value": 53,
+            "unit": "allocs/op",
+            "extra": "57483 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/4KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool)",
+            "value": 53.48,
+            "unit": "ns/op\t76592.42 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "22754085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/4KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - ns/op",
+            "value": 53.48,
+            "unit": "ns/op",
+            "extra": "22754085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/4KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - MB/s",
+            "value": 76592.42,
+            "unit": "MB/s",
+            "extra": "22754085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/4KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "22754085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/4KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "22754085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/64KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool)",
+            "value": 46.37,
+            "unit": "ns/op\t1413350.51 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "21654392 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/64KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - ns/op",
+            "value": 46.37,
+            "unit": "ns/op",
+            "extra": "21654392 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/64KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - MB/s",
+            "value": 1413350.51,
+            "unit": "MB/s",
+            "extra": "21654392 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/64KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "21654392 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/64KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "21654392 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool)",
+            "value": 43.6,
+            "unit": "ns/op\t24049705.76 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "26685078 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - ns/op",
+            "value": 43.6,
+            "unit": "ns/op",
+            "extra": "26685078 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - MB/s",
+            "value": 24049705.76,
+            "unit": "MB/s",
+            "extra": "26685078 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "26685078 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/1024KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "26685078 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool)",
+            "value": 38.97,
+            "unit": "ns/op\t430464755.71 MB/s\t      48 B/op\t       1 allocs/op",
+            "extra": "30711968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - ns/op",
+            "value": 38.97,
+            "unit": "ns/op",
+            "extra": "30711968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - MB/s",
+            "value": 430464755.71,
+            "unit": "MB/s",
+            "extra": "30711968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - B/op",
+            "value": 48,
+            "unit": "B/op",
+            "extra": "30711968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCopy/16384KB (github.com/afreidah/s3-orchestrator/internal/util/bufpool) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "30711968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/4KB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize)",
+            "value": 4022,
+            "unit": "ns/op\t1018.33 MB/s\t    4484 B/op\t       8 allocs/op",
+            "extra": "282331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/4KB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - ns/op",
+            "value": 4022,
+            "unit": "ns/op",
+            "extra": "282331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/4KB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - MB/s",
+            "value": 1018.33,
+            "unit": "MB/s",
+            "extra": "282331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/4KB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - B/op",
+            "value": 4484,
+            "unit": "B/op",
+            "extra": "282331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/4KB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "282331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/1MB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize)",
+            "value": 929583,
+            "unit": "ns/op\t1128.01 MB/s\t 1049126 B/op\t       8 allocs/op",
+            "extra": "1317 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/1MB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - ns/op",
+            "value": 929583,
+            "unit": "ns/op",
+            "extra": "1317 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/1MB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - MB/s",
+            "value": 1128.01,
+            "unit": "MB/s",
+            "extra": "1317 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/1MB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - B/op",
+            "value": 1049126,
+            "unit": "B/op",
+            "extra": "1317 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/1MB_memory (github.com/afreidah/s3-orchestrator/internal/util/materialize) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "1317 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/32MB_memory_at_threshold (github.com/afreidah/s3-orchestrator/internal/util/materialize)",
+            "value": 30168237,
+            "unit": "ns/op\t1112.24 MB/s\t33555949 B/op\t       9 allocs/op",
+            "extra": "38 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/32MB_memory_at_threshold (github.com/afreidah/s3-orchestrator/internal/util/materialize) - ns/op",
+            "value": 30168237,
+            "unit": "ns/op",
+            "extra": "38 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/32MB_memory_at_threshold (github.com/afreidah/s3-orchestrator/internal/util/materialize) - MB/s",
+            "value": 1112.24,
+            "unit": "MB/s",
+            "extra": "38 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/32MB_memory_at_threshold (github.com/afreidah/s3-orchestrator/internal/util/materialize) - B/op",
+            "value": 33555949,
+            "unit": "B/op",
+            "extra": "38 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/32MB_memory_at_threshold (github.com/afreidah/s3-orchestrator/internal/util/materialize) - allocs/op",
+            "value": 9,
+            "unit": "allocs/op",
+            "extra": "38 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/64MB_tempfile (github.com/afreidah/s3-orchestrator/internal/util/materialize)",
+            "value": 78559272,
+            "unit": "ns/op\t 854.24 MB/s\t    6845 B/op\t      13 allocs/op",
+            "extra": "14 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/64MB_tempfile (github.com/afreidah/s3-orchestrator/internal/util/materialize) - ns/op",
+            "value": 78559272,
+            "unit": "ns/op",
+            "extra": "14 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/64MB_tempfile (github.com/afreidah/s3-orchestrator/internal/util/materialize) - MB/s",
+            "value": 854.24,
+            "unit": "MB/s",
+            "extra": "14 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/64MB_tempfile (github.com/afreidah/s3-orchestrator/internal/util/materialize) - B/op",
+            "value": 6845,
+            "unit": "B/op",
+            "extra": "14 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody/64MB_tempfile (github.com/afreidah/s3-orchestrator/internal/util/materialize) - allocs/op",
+            "value": 13,
+            "unit": "allocs/op",
+            "extra": "14 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/1024KB (github.com/afreidah/s3-orchestrator/internal/util/materialize)",
+            "value": 40.09,
+            "unit": "ns/op\t      96 B/op\t       2 allocs/op",
+            "extra": "26008189 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/1024KB (github.com/afreidah/s3-orchestrator/internal/util/materialize) - ns/op",
+            "value": 40.09,
+            "unit": "ns/op",
+            "extra": "26008189 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/1024KB (github.com/afreidah/s3-orchestrator/internal/util/materialize) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "26008189 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/1024KB (github.com/afreidah/s3-orchestrator/internal/util/materialize) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "26008189 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/65536KB (github.com/afreidah/s3-orchestrator/internal/util/materialize)",
+            "value": 11336,
+            "unit": "ns/op\t     239 B/op\t       7 allocs/op",
+            "extra": "103959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/65536KB (github.com/afreidah/s3-orchestrator/internal/util/materialize) - ns/op",
+            "value": 11336,
+            "unit": "ns/op",
+            "extra": "103959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/65536KB (github.com/afreidah/s3-orchestrator/internal/util/materialize) - B/op",
+            "value": 239,
+            "unit": "B/op",
+            "extra": "103959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBody_Reset/65536KB (github.com/afreidah/s3-orchestrator/internal/util/materialize) - allocs/op",
+            "value": 7,
+            "unit": "allocs/op",
+            "extra": "103959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/100_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil)",
+            "value": 5666,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "245914 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/100_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - ns/op",
+            "value": 5666,
+            "unit": "ns/op",
+            "extra": "245914 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/100_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "245914 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/100_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "245914 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/1000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil)",
+            "value": 43814,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "27235 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/1000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - ns/op",
+            "value": 43814,
+            "unit": "ns/op",
+            "extra": "27235 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/1000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "27235 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/1000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "27235 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/10000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil)",
+            "value": 415141,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "2906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/10000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - ns/op",
+            "value": 415141,
+            "unit": "ns/op",
+            "extra": "2906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/10000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "2906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTTLCache_Eviction/10000_entries (github.com/afreidah/s3-orchestrator/internal/util/syncutil) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "2906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 4.573,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "261955827 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 4.573,
+            "unit": "ns/op",
+            "extra": "261955827 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "261955827 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "261955827 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 7475,
+            "unit": "ns/op\t     417 B/op\t      10 allocs/op",
+            "extra": "157395 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 7475,
+            "unit": "ns/op",
+            "extra": "157395 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 417,
+            "unit": "B/op",
+            "extra": "157395 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "157395 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/64 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 22660,
+            "unit": "ns/op\t     416 B/op\t      10 allocs/op",
+            "extra": "52719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/64 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 22660,
+            "unit": "ns/op",
+            "extra": "52719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/64 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 416,
+            "unit": "B/op",
+            "extra": "52719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/64 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "52719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 83915,
+            "unit": "ns/op\t     416 B/op\t      10 allocs/op",
+            "extra": "14430 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 83915,
+            "unit": "ns/op",
+            "extra": "14430 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 416,
+            "unit": "B/op",
+            "extra": "14430 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "14430 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 319557,
+            "unit": "ns/op\t     418 B/op\t      10 allocs/op",
+            "extra": "3663 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 319557,
+            "unit": "ns/op",
+            "extra": "3663 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 418,
+            "unit": "B/op",
+            "extra": "3663 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_Dispatch/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "3663 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 15677,
+            "unit": "ns/op\t     416 B/op\t      10 allocs/op",
+            "extra": "74454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 15677,
+            "unit": "ns/op",
+            "extra": "74454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 416,
+            "unit": "B/op",
+            "extra": "74454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/16 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "74454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 190157,
+            "unit": "ns/op\t     417 B/op\t      10 allocs/op",
+            "extra": "6470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 190157,
+            "unit": "ns/op",
+            "extra": "6470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 417,
+            "unit": "B/op",
+            "extra": "6470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/256 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "6470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 738471,
+            "unit": "ns/op\t     416 B/op\t      10 allocs/op",
+            "extra": "1645 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 738471,
+            "unit": "ns/op",
+            "extra": "1645 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 416,
+            "unit": "B/op",
+            "extra": "1645 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_CPU/1024 (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "1645 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_SingleItem (github.com/afreidah/s3-orchestrator/internal/util/workerpool)",
+            "value": 4.57,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "260778241 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_SingleItem (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - ns/op",
+            "value": 4.57,
+            "unit": "ns/op",
+            "extra": "260778241 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_SingleItem (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "260778241 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRun_SingleItem (github.com/afreidah/s3-orchestrator/internal/util/workerpool) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "260778241 times\n4 procs"
           }
         ]
       }
