@@ -226,6 +226,16 @@ containerd nodes, and a quota ledger keeps the work inside free tiers.
 <a class="s3o-more" href="https://vagabond.munchbox.cc">vagabond.munchbox.cc &rarr;</a>
 
 </div>
+<div>
+
+### Listed in
+
+- [awesome-go](https://awesome-go.com/#server-applications) &middot; Server Applications
+- [awesome-homelab](https://github.com/Minh141120/awesome-homelab#06-storage) &middot; Storage
+- [awesome-bigdata](https://github.com/oxnr/awesome-bigdata#distributed-filesystem) &middot; Distributed Filesystem
+- [awesome-selfhosted](https://awesome-selfhosted.net/index.html#s3-orchestrator) &middot; Object Storage & File Servers
+
+</div>
 
 </div>
 
