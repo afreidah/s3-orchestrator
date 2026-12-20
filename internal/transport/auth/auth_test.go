@@ -664,6 +664,46 @@ func TestPresigned_HeaderAndPresignedCoexist(t *testing.T) {
 	}
 }
 
+// TestSigV4_UnsignedAmzHeaderRefused verifies that an x-amz- header the
+// signature does not cover is refused in both claim forms, as AWS refuses it,
+// and that the same header is accepted once the signature covers it.
+func TestSigV4_UnsignedAmzHeaderRefused(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name      string
+		presigned bool
+		signed    bool
+	}{
+		{"presigned, header added after signing", true, false},
+		{"header-signed, header added after signing", false, false},
+		{"presigned, header signed", true, true},
+		{"header-signed, header signed", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			r := httptest.NewRequestWithContext(context.Background(), http.MethodPut, "/bucket/upload", http.NoBody)
+			r.Host = "localhost"
+			if tc.signed {
+				r.Header.Set("X-Amz-Copy-Source", "/bucket/private")
+			}
+			if tc.presigned {
+				r.URL.RawQuery = url.Values{"X-Amz-Expires": {"300"}}.Encode()
+				sigv4test.Presign(t, r, "AKID", "SECRET", time.Now())
+			} else {
+				sigv4test.Sign(t, r, "AKID", "SECRET")
+			}
+			if !tc.signed {
+				r.Header.Set("X-Amz-Copy-Source", "/bucket/private")
+			}
+
+			err := verifySigV4(r, "SECRET")
+			if (err != nil) == tc.signed {
+				t.Errorf("verify = %v, want refused = %v", err, !tc.signed)
+			}
+		})
+	}
+}
+
 // TestCollapseWhitespace verifies the collapse whitespace contract.
 // Asserts that collapseWhitespace() = , want.
 func TestCollapseWhitespace(t *testing.T) {

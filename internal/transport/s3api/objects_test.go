@@ -756,10 +756,10 @@ func TestPut_MetadataStored(t *testing.T) {
 	data := []byte("hello")
 
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPut, ts.URL+"/mybucket/metakey", bytes.NewReader(data))
-	signRequest(t, req)
-	req.Header.Set("Content-Type", "text/plain")
 	req.Header.Set("X-Amz-Meta-Project", "acme")
 	req.Header.Set("X-Amz-Meta-Env", "prod")
+	signRequest(t, req)
+	req.Header.Set("Content-Type", "text/plain")
 	req.ContentLength = int64(len(data))
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -842,9 +842,9 @@ func TestPut_MetadataTooLarge(t *testing.T) {
 	data := []byte("hello")
 
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPut, ts.URL+"/mybucket/metakey", bytes.NewReader(data))
+	req.Header.Set("X-Amz-Meta-Big", strings.Repeat("x", maxUserMetadataBytes+1))
 	signRequest(t, req)
 	req.Header.Set("Content-Type", "text/plain")
-	req.Header.Set("X-Amz-Meta-Big", strings.Repeat("x", maxUserMetadataBytes+1))
 	req.ContentLength = int64(len(data))
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -1115,8 +1115,8 @@ func TestCopy_Success(t *testing.T) {
 		Data: []byte("copy me"), ContentType: "text/plain", ETag: `"src"`,
 	}
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPut, ts.URL+"/mybucket/dest-key", nil)
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", "/mybucket/source-key")
+	signRequest(t, req)
 	req.ContentLength = 0
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -1146,8 +1146,8 @@ func TestCopy_SourceNotFound(t *testing.T) {
 	})
 
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPut, ts.URL+"/mybucket/dest-key", nil)
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", "/mybucket/no-such-key")
+	signRequest(t, req)
 	req.ContentLength = 0
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -1176,8 +1176,8 @@ func TestCopy_URLEncodedSource(t *testing.T) {
 		Data: []byte("encoded"), ContentType: "text/plain", ETag: `"enc"`,
 	}
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPut, ts.URL+"/mybucket/dest-key", nil)
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", "/mybucket/my%20file.txt")
+	signRequest(t, req)
 	req.ContentLength = 0
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -1203,8 +1203,8 @@ func TestCopy_CrossBucketDenied(t *testing.T) {
 	ts, _, _ := newTestServer(t)
 
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPut, ts.URL+"/mybucket/dest-key", nil)
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", "/otherbucket/source-key")
+	signRequest(t, req)
 	req.ContentLength = 0
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -1212,8 +1212,11 @@ func TestCopy_CrossBucketDenied(t *testing.T) {
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode != http.StatusForbidden {
-		t.Fatalf("status = %d, want 403", resp.StatusCode)
+	// The message tells the copy check apart from an authentication refusal,
+	// which answers 403 as well.
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(body), "Cross-bucket copy is not allowed") {
+		t.Fatalf("status = %d, body %s, want the cross-bucket refusal", resp.StatusCode, body)
 	}
 }
 

@@ -43,6 +43,9 @@ const sigV4MaxSkew = 15 * time.Minute
 // matching the AWS S3 limit).
 const presignedMaxExpiry = 7 * 24 * time.Hour
 
+// amzHeaderPrefix marks the headers a SigV4 signature has to cover.
+const amzHeaderPrefix = "x-amz-"
+
 // The generic rejection message and the SigV4 Authorization scheme prefix.
 const (
 	errAuthFailed   = "authentication failed"
@@ -324,10 +327,28 @@ func (c *sigV4Claim) verify(r *http.Request, secret string) (*StreamingMaterial,
 		return nil, err
 	}
 	signingKey, err := verifySigV4Signature(c.canonicalRequest(r, signedHeaders), c.signature, secret, scope, c.amzDate)
+	if err == nil {
+		err = requireSignedAmzHeaders(r.Header, signedHeaders)
+	}
 	if err != nil || c.presigned {
 		return nil, err
 	}
 	return streamingMaterialFromRequest(r, c.signature, signingKey, scope.String(), c.amzDate)
+}
+
+// requireSignedAmzHeaders refuses a request carrying an x-amz- header its
+// signature does not cover, as AWS does: a header outside the signature could
+// change what the signed request does.
+func requireSignedAmzHeaders(h http.Header, signedHeaders []string) error {
+	for name := range h {
+		if len(name) < len(amzHeaderPrefix) || !strings.EqualFold(name[:len(amzHeaderPrefix)], amzHeaderPrefix) {
+			continue
+		}
+		if !slices.ContainsFunc(signedHeaders, func(s string) bool { return strings.EqualFold(s, name) }) {
+			return fmt.Errorf("header %s is not signed", name)
+		}
+	}
+	return nil
 }
 
 // fresh rejects a replayed claim: a header signature outside the clock-skew

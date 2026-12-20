@@ -39,8 +39,8 @@ func testCredential() config.CredentialConfig {
 	return config.CredentialConfig{AccessKeyID: testAccessKeyID, SecretAccessKey: testSecretKey}
 }
 
-// signRequest signs req with the shared test credential. Call it once the URL
-// and query string are final, because both are covered by the signature.
+// signRequest signs req with the shared test credential. Call it once the URL,
+// query string and x-amz- headers are final, because the signature covers them.
 func signRequest(tb testing.TB, req *http.Request) {
 	tb.Helper()
 	sigv4test.Sign(tb, req, testAccessKeyID, testSecretKey)

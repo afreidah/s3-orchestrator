@@ -30,7 +30,8 @@ const Region = "us-east-1"
 const UnsignedPayload = "UNSIGNED-PAYLOAD"
 
 // Sign signs req in its Authorization header with the given keypair. Call it
-// once the URL and query string are final, because both are covered.
+// once the URL, query string and x-amz- headers are final, because the
+// signature covers them.
 func Sign(tb testing.TB, req *http.Request, accessKey, secret string) {
 	tb.Helper()
 	SignAt(tb, req, accessKey, secret, time.Now())
