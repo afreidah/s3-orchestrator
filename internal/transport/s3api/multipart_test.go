@@ -144,8 +144,8 @@ func TestCreateMultipartUpload_MetadataTooLarge(t *testing.T) {
 	ts, _, _ := newTestServer(t)
 
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPost, ts.URL+"/mybucket/testkey?uploads", nil)
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Meta-Big", strings.Repeat("x", maxUserMetadataBytes+1))
+	signRequest(t, req)
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL is localhost, not tainted
 	if err != nil {
 		t.Fatal(err)
@@ -848,11 +848,11 @@ func uploadPartCopy(t *testing.T, ts *httptest.Server, source, copyRange string)
 	if err != nil {
 		t.Fatal(err)
 	}
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", source)
 	if copyRange != "" {
 		req.Header.Set("x-amz-copy-source-range", copyRange)
 	}
+	signRequest(t, req)
 	req.ContentLength = 0
 	resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
@@ -1010,8 +1010,8 @@ func TestUploadPartCopy_RejectsUnusableRequests(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			signRequest(t, req)
 			req.Header.Set("X-Amz-Copy-Source", tc.source)
+			signRequest(t, req)
 			req.ContentLength = 0
 			resp, err := ts.Client().Do(req) //nolint:gosec // G704: test server URL
 			if err != nil {

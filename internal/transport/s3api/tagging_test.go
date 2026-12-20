@@ -220,8 +220,8 @@ func TestPutObject_TaggingHeaderReachesTheStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
-	signRequest(t, req)
 	req.Header.Set("x-amz-tagging", "zeta=3&alpha=1")
+	signRequest(t, req)
 	resp, err := http.DefaultClient.Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
 		t.Fatalf("do request: %v", err)
@@ -246,8 +246,8 @@ func TestPutObject_BadTaggingHeaderRejectedBeforeTheWrite(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
-	signRequest(t, req)
 	req.Header.Set("x-amz-tagging", "a=1&a=2")
+	signRequest(t, req)
 	resp, err := http.DefaultClient.Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
 		t.Fatalf("do request: %v", err)
@@ -338,10 +338,10 @@ func TestCopyObject_TaggingDirectiveReachesTheManager(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", "/mybucket/src")
 	req.Header.Set("x-amz-tagging-directive", "REPLACE")
 	req.Header.Set("x-amz-tagging", "fresh=1")
+	signRequest(t, req)
 	resp, err := http.DefaultClient.Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
 		t.Fatalf("do request: %v", err)
@@ -363,9 +363,9 @@ func TestCopyObject_BadDirectiveRejectedBeforeTheCopy(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
-	signRequest(t, req)
 	req.Header.Set("X-Amz-Copy-Source", "/mybucket/src")
 	req.Header.Set("x-amz-tagging-directive", "MERGE")
+	signRequest(t, req)
 	resp, err := http.DefaultClient.Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
 		t.Fatalf("do request: %v", err)
@@ -394,8 +394,8 @@ func TestCreateMultipartUpload_BadTaggingHeaderRejected(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
-	signRequest(t, req)
 	req.Header.Set("x-amz-tagging", "a=1&a=2")
+	signRequest(t, req)
 	resp, err := http.DefaultClient.Do(req) //nolint:gosec // G704: test server URL
 	if err != nil {
 		t.Fatalf("do request: %v", err)
