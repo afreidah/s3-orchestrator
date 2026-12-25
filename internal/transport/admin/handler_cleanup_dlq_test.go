@@ -19,9 +19,10 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/mock/gomock"
+
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
 	"github.com/afreidah/s3-orchestrator/internal/store/storetest"
-	"go.uber.org/mock/gomock"
 )
 
 // -------------------------------------------------------------------------

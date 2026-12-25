@@ -33,37 +33,40 @@ func CheckCleanupRetry(t *testing.T, s core.CleanupStore, enqueue func(backend, 
 			t.Fatalf("schedule backoff: %v, %v", ok, err)
 		}
 	}
-	claim := func() []core.CleanupItem {
-		t.Helper()
-		items, err := s.ClaimPendingCleanups(ctx, 10, "worker", time.Now().Add(-time.Hour))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return items
-	}
-	if items := claim(); len(items) != 0 {
+	if items := claimDueCleanups(t, s); len(items) != 0 {
 		t.Fatalf("claimed during backoff: %+v", items)
 	}
 	if n, err := s.RetryCleanupQueue(ctx, "missing"); err != nil || n != 0 {
 		t.Fatalf("unknown backend: %d, %v", n, err)
 	}
+	checkRetryClaim(t, s, "backend-a", a.ID)
 	// The first claim stays held while the global retry makes b due.
-	for _, tc := range []struct {
-		backend string
-		wantID  int64
-	}{{"backend-a", a.ID}, {"", b.ID}} {
-		if n, err := s.RetryCleanupQueue(ctx, tc.backend); err != nil || n != 1 {
-			t.Fatalf("retry %q: %d, %v, want one row", tc.backend, n, err)
-		}
-		items := claim()
-		if len(items) != 1 || items[0].ID != tc.wantID || items[0].Attempts != 1 {
-			t.Fatalf("retry %q: claimed %+v, want row %d with one attempt", tc.backend, items, tc.wantID)
-		}
-	}
+	checkRetryClaim(t, s, "", b.ID)
+
 	if ok, err := s.RetryCleanupItem(ctx, &held, time.Hour, "offline"); err != nil || !ok {
 		t.Fatalf("original claim lost: %v, %v", ok, err)
 	}
 	if n, err := s.CleanupDLQDepth(ctx); err != nil || n != 1 {
 		t.Fatalf("DLQ depth: %d, %v, want 1", n, err)
+	}
+}
+
+func claimDueCleanups(t *testing.T, s core.CleanupStore) []core.CleanupItem {
+	t.Helper()
+	items, err := s.ClaimPendingCleanups(t.Context(), 10, "worker", time.Now().Add(-time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return items
+}
+
+func checkRetryClaim(t *testing.T, s core.CleanupStore, backend string, wantID int64) {
+	t.Helper()
+	if n, err := s.RetryCleanupQueue(t.Context(), backend); err != nil || n != 1 {
+		t.Fatalf("retry %q: %d, %v, want one row", backend, n, err)
+	}
+	items := claimDueCleanups(t, s)
+	if len(items) != 1 || items[0].ID != wantID || items[0].Attempts != 1 {
+		t.Fatalf("retry %q: claimed %+v, want row %d with one attempt", backend, items, wantID)
 	}
 }
