@@ -165,6 +165,18 @@ func (r requeueResult) describe() string {
 		humanize.Count(r.Requeued, "row", "rows"), cmp.Or(r.Backend, "all backends"))
 }
 
+// retryCleanupResult reports rows scheduled for retry before the worker runs.
+type retryCleanupResult struct {
+	adminapi.CleanupQueueRetryResponse
+}
+
+func (r retryCleanupResult) skipReason() string { return "" }
+
+func (r retryCleanupResult) describe() string {
+	return fmt.Sprintf("scheduled %s for retry on %s",
+		humanize.Count(r.Retried, "row", "rows"), cmp.Or(r.Backend, "all backends"))
+}
+
 // skippedBecause reports why a pass did not run, or "" when it did. These
 // responses carry no reason field, so the status is the whole of the
 // explanation the endpoint offers.

@@ -187,6 +187,7 @@ type CleanupStore interface {
 	CleanupDLQDepth(ctx context.Context) (int64, error)
 	ListCleanupDLQ(ctx context.Context, backend string, limit int) ([]CleanupDLQItem, error) // newest graduation first
 	RequeueCleanupDLQ(ctx context.Context, backend string) (int64, error)
+	RetryCleanupQueue(ctx context.Context, backend string) (int64, error)
 }
 
 // PendingStore defines in-flight PutObject intent tracking. The write

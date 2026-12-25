@@ -308,6 +308,26 @@ paths:
                                 $ref: '#/components/schemas/CleanupQueueResponse'
                 "401":
                     description: Missing or invalid SigV4 credentials
+    /admin/api/cleanup-queue/retry:
+        post:
+            summary: Make queued cleanups due for immediate retry
+            operationId: postCleanupQueueRetry
+            parameters:
+                - name: backend
+                  in: query
+                  description: Restrict the retry to one backend
+                  required: false
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Success
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CleanupQueueRetryResponse'
+                "401":
+                    description: Missing or invalid SigV4 credentials
     /admin/api/compress-existing:
         post:
             summary: Store every uncompressed object as chunked zstd
@@ -1722,6 +1742,16 @@ components:
             required:
                 - depth
                 - items
+            type: object
+        CleanupQueueRetryResponse:
+            properties:
+                backend:
+                    type: string
+                retried:
+                    format: int64
+                    type: integer
+            required:
+                - retried
             type: object
         CompressExistingResponse:
             properties:

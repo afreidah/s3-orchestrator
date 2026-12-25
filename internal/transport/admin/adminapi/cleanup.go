@@ -62,3 +62,10 @@ type CleanupDLQRequeueResponse struct {
 	Backend  string `json:"backend,omitempty"`
 	Requeued int64  `json:"requeued"`
 }
+
+// CleanupQueueRetryResponse reports how many queued cleanups
+// were made due for retry.
+type CleanupQueueRetryResponse struct {
+	Backend string `json:"backend,omitempty"`
+	Retried int64  `json:"retried"`
+}

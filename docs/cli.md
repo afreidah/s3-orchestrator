@@ -338,6 +338,10 @@ s3-orchestrator admin workers
 # reload and its own worker health
 s3-orchestrator admin instances
 
+# Make unclaimed cleanups due on the next worker pass. Omit -backend for all
+# backends. The count reports rows updated. Attempts and DLQ entries are unchanged.
+s3-orchestrator admin cleanup-queue retry [-backend NAME]
+
 # List dead-lettered cleanup rows, or one backend's; requeue retries them
 s3-orchestrator admin cleanup-dlq list [-backend NAME]
 s3-orchestrator admin cleanup-dlq requeue [-backend NAME]
@@ -574,7 +578,7 @@ The **Backends** section is the interactive equivalent of `admin status`, source
 
 Below the table, the highlighted backend is shown in full, and the detail follows the cursor as it moves: its health with the refused calls by name, its flags, its endpoint, region, bucket and `max_object_size`, what it holds (objects, copies backfill has yet to hash, uploads in progress, and what compression saves), the optional features it has refused when there are any, and its storage and each usage dimension counted over its own usage cycle, with a bar against each limit and `no limit` where there is none. A request budget's bar names the calls it charges; once the budget is used up those names turn red, because the backend refuses them until the cycle resets. The detail also names the instance that answered (id, version, mode and uptime), since circuit-breaker state and refused features are that instance's own view and can differ between instances behind a load balancer.
 
-Four admin actions act on the highlighted row, each behind a confirmation naming that backend so a keystroke on the wrong row cannot start work on it: `d` drains every copy off it, `C` cordons it so no new copies land on it (or uncordons it when it is already cordoned), `R` reconciles metadata against its storage, and `Q` requeues its dead-lettered cleanups. `a` (or `enter`) opens the backend's own action menu: scrub, backfill checksums, reconcile, requeue dead-lettered cleanups, and the encrypt, decrypt, compress and decompress passes scoped to that backend. Backend removal is deliberately not here - it is irreversible with `purge=true` and stays an `admin remove-backend` operation, behind its two-phase confirmation.
+Four admin actions act on the highlighted row, each behind a confirmation naming that backend so a keystroke on the wrong row cannot start work on it: `d` drains every copy off it, `C` cordons it so no new copies land on it (or uncordons it when it is already cordoned), `R` reconciles metadata against its storage, and `Q` requeues its dead-lettered cleanups. `a` (or `enter`) opens the backend's own action menu: scrub, backfill checksums, reconcile, requeue dead-lettered cleanups, retry queued cleanups, and the encrypt, decrypt, compress and decompress passes scoped to that backend. Backend removal is deliberately not here - it is irreversible with `purge=true` and stays an `admin remove-backend` operation, behind its two-phase confirmation.
 
 A drain runs for as long as it takes, so the TUI follows it: once accepted, a line under the stats reports the objects moved and what remains, refreshed every couple of seconds until the drain finishes or is cancelled. It keeps following while you look at other panes, and the footer reports when the drain finishes or fails, wherever you are. Press `x` to cancel the drain the pane is following; copies already moved stay moved. The key is only offered while a drain is in flight.
 

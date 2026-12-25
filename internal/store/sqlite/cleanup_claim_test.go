@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
+	"github.com/afreidah/s3-orchestrator/internal/store/storetest"
 )
 
 // cleanupRowSize is the size every queued test row carries. cleanupBackend is
@@ -844,4 +845,11 @@ func assertOrphanBytes(t *testing.T, s *Store, backend string, want int64) {
 	if got := stats[backend].OrphanBytes; got != want {
 		t.Errorf("GetQuotaStats orphan_bytes(%s) = %d, want %d", backend, got, want)
 	}
+}
+
+func TestRetryCleanupQueue(t *testing.T) {
+	s := newTestStore(t)
+	storetest.CheckCleanupRetry(t, s, func(backend, key string) core.CleanupItem {
+		return queueCleanup(t, s, backend, key, cleanupRowSize)
+	})
 }
