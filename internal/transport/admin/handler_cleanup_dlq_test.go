@@ -19,7 +19,10 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/mock/gomock"
+
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
+	"github.com/afreidah/s3-orchestrator/internal/store/storetest"
 )
 
 // -------------------------------------------------------------------------
@@ -154,5 +157,47 @@ func TestCleanupDLQItems_Mapping(t *testing.T) {
 	if out[0].Backend != "b2" || out[0].ObjectKey != "k1" || out[0].SizeBytes != 123 ||
 		out[0].Attempts != 10 || out[0].LastError != "backend unavailable" {
 		t.Errorf("mapping wrong: %+v", out[0])
+	}
+}
+
+func TestHandleCleanupQueueRetry(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name, query, backend string
+		count                int64
+		err                  error
+		status               int
+	}{
+		{"one backend", "?backend=b2", "b2", 3, nil, http.StatusOK},
+		{"all backends", "", "", 7, nil, http.StatusOK},
+		{"empty queue", "?backend=empty", "empty", 0, nil, http.StatusOK},
+		{"store failure", "", "", 0, errors.New("offline"), http.StatusInternalServerError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newTestHandlerWithManager(t)
+			store := storetest.NewMockCleanupStore(gomock.NewController(t))
+			store.EXPECT().RetryCleanupQueue(gomock.Any(), tc.backend).Return(tc.count, tc.err)
+			h.d.Cleanup = store
+			mux := http.NewServeMux()
+			h.Register(mux)
+			w := httptest.NewRecorder()
+			mux.ServeHTTP(w, doAuth(t, http.MethodPost, "/admin/api/cleanup-queue/retry"+tc.query, ""))
+			if w.Code != tc.status {
+				t.Fatalf("status = %d, want %d: %s", w.Code, tc.status, w.Body.String())
+			}
+			if tc.err != nil {
+				return
+			}
+			var resp struct {
+				Backend string `json:"backend"`
+				Retried *int64 `json:"retried"`
+			}
+			if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+				t.Fatal(err)
+			}
+			if resp.Backend != tc.backend || resp.Retried == nil || *resp.Retried != tc.count {
+				t.Errorf("unexpected retry response: %s", w.Body.String())
+			}
+		})
 	}
 }

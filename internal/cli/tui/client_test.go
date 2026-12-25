@@ -313,35 +313,41 @@ func TestAPIClient_GetCacheStats_Success(t *testing.T) {
 	}
 }
 
-// TestAPIClient_RunOp_RequeueIsOneShot asserts the backend menu's requeue posts
-// with its scope in the query and reads the plain JSON answer as one result,
-// since that endpoint does not stream.
-func TestAPIClient_RunOp_RequeueIsOneShot(t *testing.T) {
+// TestAPIClient_RunOp_CleanupActions verifies scoped POSTs and their JSON summaries.
+func TestAPIClient_RunOp_CleanupActions(t *testing.T) {
 	t.Parallel()
-	var gotMethod, gotPath, gotQuery string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod, gotPath, gotQuery = r.Method, r.URL.Path, r.URL.RawQuery
-		_, _ = w.Write([]byte(`{"backend":"b1","requeued":4}`))
-	}))
-	defer srv.Close()
+	for _, tc := range []struct{ path, body, message string }{
+		{"/admin/api/cleanup-dlq/requeue", `{"backend":"b1","requeued":4}`, "requeued 4 rows from b1"},
+		{"/admin/api/cleanup-queue/retry", `{"backend":"b1","retried":1}`, "scheduled 1 row for retry on b1"},
+		{"/admin/api/cleanup-queue/retry", `{"backend":"b1","retried":0}`, "scheduled 0 rows for retry on b1"},
+	} {
+		t.Run(tc.message, func(t *testing.T) {
+			var gotMethod, gotPath, gotQuery string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				gotMethod, gotPath, gotQuery = r.Method, r.URL.Path, r.URL.RawQuery
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			defer srv.Close()
 
-	a, ok := actionAt(backendActions(), adminapi.PathCleanupDLQRequeue)
-	if !ok {
-		t.Fatal("no requeue entry in the backend menu")
-	}
-	req := scopeToBackend(opsRequest{path: a.path}, "b1")
-	events, err := newAPIClient(testTarget(srv.URL)).RunOp(context.Background(), a, req)
-	if err != nil {
-		t.Fatalf("RunOp: %v", err)
-	}
-	defer events.Close()
+			a, ok := actionAt(backendActions(), tc.path)
+			if !ok {
+				t.Fatalf("no backend menu entry for %s", tc.path)
+			}
+			req := scopeToBackend(opsRequest{path: a.path}, "b1")
+			events, err := newAPIClient(testTarget(srv.URL)).RunOp(context.Background(), a, req)
+			if err != nil {
+				t.Fatalf("RunOp: %v", err)
+			}
+			defer events.Close()
 
-	if gotMethod != http.MethodPost || gotPath != "/admin/api/cleanup-dlq/requeue" || gotQuery != "backend=b1" {
-		t.Errorf("request = %s %s?%s", gotMethod, gotPath, gotQuery)
-	}
-	e, err := events.Next()
-	if err != nil || e.Kind != adminstream.KindResult || e.Message != "requeued 4 rows from b1" {
-		t.Errorf("event = %+v, %v; want the one result", e, err)
+			if gotMethod != http.MethodPost || gotPath != tc.path || gotQuery != "backend=b1" {
+				t.Errorf("request = %s %s?%s", gotMethod, gotPath, gotQuery)
+			}
+			e, err := events.Next()
+			if err != nil || e.Kind != adminstream.KindResult || e.Message != tc.message {
+				t.Errorf("event = %+v, %v; want the one result", e, err)
+			}
+		})
 	}
 }
 

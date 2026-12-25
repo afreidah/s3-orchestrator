@@ -26,6 +26,7 @@ import (
 
 	"github.com/afreidah/s3-orchestrator/internal/config"
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
+	"github.com/afreidah/s3-orchestrator/internal/store/storetest"
 )
 
 // instanceA and instanceB are the worker instances that claim rows, and
@@ -867,4 +868,13 @@ func TestStoreInt_CleanupQueue_QueryErrorsWrapped(t *testing.T) {
 	if _, err := s.CleanupQueueDepth(ctx); err == nil {
 		t.Error("CleanupQueueDepth: expected error")
 	}
+}
+
+func TestStoreInt_RetryCleanupQueue(t *testing.T) {
+	s := adapterPgStore(t)
+	resetCleanupTablesPg(t, s)
+	t.Cleanup(func() { resetCleanupTablesPg(t, s) })
+	storetest.CheckCleanupRetry(t, s, func(backend, key string) core.CleanupItem {
+		return queueCleanup(t, s, cleanupOf(backend, uniqueKey(t, key), "test", 256))
+	})
 }

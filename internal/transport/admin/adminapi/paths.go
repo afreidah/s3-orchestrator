@@ -56,6 +56,7 @@ const (
 	PathCachePrefix = PathCache + "/prefix"
 
 	PathCleanupQueue      = "/admin/api/cleanup-queue"
+	PathCleanupQueueRetry = PathCleanupQueue + "/retry"
 	PathCleanupDLQ        = "/admin/api/cleanup-dlq"
 	PathCleanupDLQRequeue = PathCleanupDLQ + "/requeue"
 

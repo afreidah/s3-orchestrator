@@ -490,6 +490,22 @@ func (q *Queries) RequeueCleanupDLQ(ctx context.Context, backend string) (int64,
 	return result.RowsAffected(), nil
 }
 
+const retryCleanupQueue = `-- name: RetryCleanupQueue :execrows
+UPDATE cleanup_queue
+SET next_retry = NOW()
+WHERE claimed_at IS NULL
+  AND ($1::text = ''
+       OR backend_name = $1)
+`
+
+func (q *Queries) RetryCleanupQueue(ctx context.Context, backend string) (int64, error) {
+	result, err := q.db.Exec(ctx, retryCleanupQueue, backend)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const updateCleanupRetry = `-- name: UpdateCleanupRetry :execrows
 UPDATE cleanup_queue
 SET attempts = attempts + 1,

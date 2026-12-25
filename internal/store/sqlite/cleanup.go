@@ -304,3 +304,15 @@ func (s *Store) RequeueCleanupDLQ(ctx context.Context, backend string) (int64, e
 		[]any{backend, backend},
 	)
 }
+
+// RetryCleanupQueue makes unclaimed cleanup rows due immediately
+// without resetting their attempt counts.
+func (s *Store) RetryCleanupQueue(ctx context.Context, backend string) (int64, error) {
+	return s.direct().execRows(ctx, "retry cleanup queue",
+		`UPDATE cleanup_queue
+         SET next_retry = ?
+         WHERE claimed_at IS NULL
+           AND (? = '' OR backend_name = ?)`,
+		now(), backend, backend,
+	)
+}
