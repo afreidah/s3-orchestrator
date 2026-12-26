@@ -293,6 +293,10 @@ backends:
 
 When a backend exceeds a usage limit, writes overflow to the next eligible backend. Limits reset each month automatically.
 
+**Read cost.** Set `read_cost` on each backend to a non-negative integer that represents its relative egress cost. For example, use `90`, `10`, and `0` for three backends with high, low, and zero egress costs. Lower values are tried first among copies in the same pressure group, and ties keep the metadata lookup order. Backends under pressure are still tried last. A missing value defaults to `0`, so it ties with an explicit `0`. When every backend uses the default, the existing read order is preserved.
+
+With at least one nonzero `read_cost`, normal read failover skips copies on draining backends. If all copies are draining, the request returns `503 Service Unavailable`. Higher-cost copies remain available if a cheaper read fails or exceeds a usage limit. Degraded-mode broadcast keeps its own ordering. Changes to `read_cost` require a restart.
+
 **Request pools:** providers meter operations in classes with separate allowances and disagree about the grouping, so a single `api_request_limit` either wastes the loose classes or blows the strict one. Name the grouping instead:
 
 ```yaml
@@ -1052,6 +1056,7 @@ kill -HUP $(pidof s3-orchestrator)
 | `backends[].quota_bytes` | Yes | Synced to database on reload |
 | `backends[].api_request_limit` | Yes | |
 | `backends[].egress_byte_limit` | Yes | |
+| `backends[].read_cost` | No | Read at startup |
 | `backends[].ingress_byte_limit` | Yes | |
 | `backends[].request_limits`, `backends[].unmetered` | Yes | |
 | `backends[].usage_reset_day`, `backends[].usage_reset_timezone` | Yes | |

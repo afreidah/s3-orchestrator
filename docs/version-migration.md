@@ -62,6 +62,12 @@ To roll back: restore the database backup and deploy the previous binary version
 
 ## Version History
 
+### Unreleased
+
+**Optional backend read cost ([#1427](https://github.com/afreidah/s3-orchestrator/issues/1427))**
+
+Set [`backends[].read_cost`](configuration.md#backends) to prefer cheaper copies during normal read failover. At least one nonzero cost also enables skipping draining backends. A read whose copies are all draining then returns `503 Service Unavailable`. The default is `0` and existing configurations keep their read behavior. Changes to the setting require a restart.
+
 ### v0.192.x (current)
 
 **A compressible write is not refused on its logical size ([#1284](https://github.com/afreidah/s3-orchestrator/issues/1284), v0.192.0)**

@@ -5,7 +5,8 @@
 //
 // Orchestrates the read protocol on behalf of object.Manager:
 //   - happy path: take the object_locations rows the caller looked up and
-//     try each backend in stored order until one succeeds.
+//     try lower-cost copies first within each pressure group until one
+//     succeeds. Backends under pressure are tried last.
 //   - DB-unavailable path: fall back to a broadcast over every configured
 //     backend (sequential or parallel per configuration), remembering the
 //     winner in the in-memory location cache for the next degraded read.
@@ -24,10 +25,12 @@
 package readpath
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"go.opentelemetry.io/otel/codes"
@@ -103,6 +106,7 @@ type FailoverDeps struct {
 	DegradedBroadcastParallelism int
 	DegradedReadsEnabled         bool
 	BackendTimeout               time.Duration
+	ReadCosts                    map[string]int
 }
 
 // New constructs a Failover. When DegradedReadsEnabled is false, a DB
@@ -147,12 +151,11 @@ func (op readOp) won(rt ReadRuntime, name string, size int64) {
 }
 
 // Read runs the read-with-failover protocol over the caller's location lookup:
-// it starts the span and tries each backend in turn, those under pressure
-// last. The caller looks the key up so it can answer from the rows before any
-// backend is touched. On
-// core.ErrDBUnavailable it enters degraded mode and delegates to the
-// broadcaster (unless degraded reads are disabled). Returns the winning
-// backend name and any error.
+// it starts the span and tries each backend in turn, with lower read costs
+// first within each pressure group. Backends under pressure are tried last.
+// When a nonzero read cost is configured, draining backends are skipped.
+// On core.ErrDBUnavailable it delegates to the broadcaster unless degraded
+// reads are disabled. Returns the winning backend name and any error.
 func (f *Failover) Read[T any](ctx context.Context, operation s3op.Operation, key string, locations []core.ObjectLocation, err error, probe Probe[T]) (T, string, error) {
 	var zero T
 	start := time.Now()
@@ -180,13 +183,58 @@ func (f *Failover) Read[T any](ctx context.Context, operation s3op.Operation, ke
 		observe.RecordSpanError(span, err)
 		return zero, "", fmt.Errorf("failed to find object location: %w", err)
 	}
+	if len(f.d.ReadCosts) > 0 {
+		eligible := f.locationsOutsideDrain(locations)
+		if len(eligible) == 0 && len(locations) > 0 {
+			observe.MarkSpanError(span, "all copies are on draining backends")
+			return zero, "", core.ErrServiceUnavailable
+		}
+		locations = eligible
+	}
+	ordered := orderByReadCost(locations, f.d.ReadCosts)
+	ordered = accounting.PressuredLast(f.d.Core.Acct(), ordered, locationBackend)
 
-	return f.tryEachLocation(ctx, op, accounting.PressuredLast(f.d.Core.Acct(), locations, locationBackend), probe)
+	return f.tryEachLocation(ctx, op, ordered, probe)
 }
 
 // locationBackend names the backend a location row is on. PressuredLast hands
 // each row by value, which is why this takes the copy whole.
 var locationBackend = func(loc core.ObjectLocation) string { return loc.BackendName }
+
+// locationsOutsideDrain keeps the original slice until a copy must be skipped.
+func (f *Failover) locationsOutsideDrain(locations []core.ObjectLocation) []core.ObjectLocation {
+	var eligible []core.ObjectLocation
+	for i := range locations {
+		if f.d.Core.BackendFlags(locations[i].BackendName).Any(core.FlagDraining) {
+			if eligible == nil {
+				eligible = make([]core.ObjectLocation, i, len(locations)-1)
+				copy(eligible, locations[:i])
+			}
+			continue
+		}
+		if eligible != nil {
+			eligible = append(eligible, locations[i])
+		}
+	}
+	if eligible == nil {
+		return locations
+	}
+	return eligible
+}
+
+// orderByReadCost puts cheaper copies first and preserves the lookup order
+// among equally priced copies.
+func orderByReadCost(locations []core.ObjectLocation, costs map[string]int) []core.ObjectLocation {
+	if len(locations) < 2 || len(costs) == 0 {
+		return locations
+	}
+
+	ordered := slices.Clone(locations)
+	slices.SortStableFunc(ordered, func(a, b core.ObjectLocation) int {
+		return cmp.Compare(costs[a.BackendName], costs[b.BackendName])
+	})
+	return ordered
+}
 
 // tryEachLocation walks the resolved location list and runs the probe
 // against each, returning on the first success. Records lastErr and a

@@ -157,6 +157,12 @@ Note: the config loader already expands `${ENV_VAR}` references at load time, so
 The first refusal of each feature logs one warning and sets `s3o_backend_unsupported{backend, feature}` to 1. From then on the backend takes the fallback without asking again, and the refusal never counts toward a circuit breaker. What a backend lacks is held in memory by each instance until it restarts, so a provider that adds a feature is picked up on the next restart. `/admin/api/status` lists it per backend as `unsupported`, and the TUI shows it in the backend detail.
 
 
+## Read failover order
+
+If an object has copies on several backends, the reader tries lower [`read_cost`](configuration.md#backends) values first within each pressure group. Backends under pressure are tried after the others. The default is `0`, and equal costs preserve lookup order. If the preferred copy cannot serve the request, failover continues to the next copy. Restart the service after changing a weight.
+
+With at least one nonzero read cost, normal failover skips draining backends. A read whose copies are all on draining backends returns `503 Service Unavailable`.
+
 ## Routing strategy
 
 

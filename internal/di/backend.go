@@ -449,12 +449,20 @@ func ProvideObjectManager(i do.Injector) (*object.Manager, error) {
 		return nil, r.err
 	}
 	cb := &d.cfg.CircuitBreaker
+	readCosts := make(map[string]int)
+	for i := range d.cfg.Backends {
+		be := &d.cfg.Backends[i]
+		if be.ReadCost != 0 {
+			readCosts[be.Name] = be.ReadCost
+		}
+	}
 	objectManager := object.New(&object.Deps{
 		Core:                         d.rt,
 		Coord:                        d.coord,
 		Stores:                       d.stores,
 		Buckets:                      d.forms,
 		Encryptor:                    d.enc,
+		ReadCosts:                    readCosts,
 		Codec:                        d.codec,
 		Compression:                  d.cfg.Compression,
 		LocationCache:                object.NewLocationCache(cb.CacheTTL),
