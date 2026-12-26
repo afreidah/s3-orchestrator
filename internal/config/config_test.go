@@ -104,6 +104,7 @@ func TestConfigValidation_FieldRules(t *testing.T) {
 		{"negative admission_wait", func(c *Config) { c.Server.AdmissionWait = -1 * time.Second }, true},
 		{"negative api_request_limit", func(c *Config) { c.Backends[0].APIRequestLimit = -1 }, true},
 		{"negative egress_byte_limit", func(c *Config) { c.Backends[0].EgressByteLimit = -1 }, true},
+		{"negative read_cost", func(c *Config) { c.Backends[0].ReadCost = -1 }, true},
 		{"negative ingress_byte_limit", func(c *Config) { c.Backends[0].IngressByteLimit = -1 }, true},
 		{"usage reset day unset", func(c *Config) { c.Backends[0].UsageResetDay = 0 }, false},
 		{"usage reset day 1", func(c *Config) { c.Backends[0].UsageResetDay = 1 }, false},

@@ -52,6 +52,7 @@ type BackendConfig struct {
 	MaxObjectSize    int64  `yaml:"max_object_size"`    // Maximum size of a single object in bytes (0 = unlimited)
 	APIRequestLimit  int64  `yaml:"api_request_limit"`  // Monthly API request limit (0 = unlimited)
 	EgressByteLimit  int64  `yaml:"egress_byte_limit"`  // Monthly egress byte limit (0 = unlimited)
+	ReadCost         int    `yaml:"read_cost"`          // Relative read cost (default: 0, lower is preferred)
 	IngressByteLimit int64  `yaml:"ingress_byte_limit"` // Monthly ingress byte limit (0 = unlimited)
 
 	RequestLimits []RequestPoolConfig `yaml:"request_limits"` // Per-operation request budgets (see RequestPoolConfig)
@@ -171,6 +172,7 @@ func validateBackend(idx int, b *BackendConfig, seenNames map[string]bool) []err
 		nonNegative(prefix+".quota_bytes", b.QuotaBytes),
 		nonNegative(prefix+".max_object_size", b.MaxObjectSize),
 		nonNegative(prefix+".api_request_limit", b.APIRequestLimit),
+		nonNegative(prefix+".read_cost", b.ReadCost),
 		nonNegative(prefix+".egress_byte_limit", b.EgressByteLimit),
 		nonNegative(prefix+".ingress_byte_limit", b.IngressByteLimit),
 		between(prefix+".usage_reset_day", b.UsageResetDay, 0, MaxUsageResetDay),

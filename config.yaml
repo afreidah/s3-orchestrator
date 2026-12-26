@@ -55,6 +55,7 @@ backends:
     secret_access_key: "minioadmin"
     force_path_style: true
     quota_bytes: 10737418240  # 10 GB
+    # read_cost: 0            # Relative egress cost (lower is preferred)
 
   - name: "minio-2"
     endpoint: "http://localhost:19002"

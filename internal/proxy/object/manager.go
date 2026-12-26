@@ -64,6 +64,7 @@ type Deps struct {
 	Coord     *writepath.Coordinator
 	Stores    Stores
 	Buckets   BucketSettingsSource
+	ReadCosts map[string]int
 	Encryptor *encryption.Encryptor
 
 	Codec             Codec // supplied even when no bucket compresses: already-encoded objects still have to be read
@@ -103,6 +104,7 @@ func New(d *Deps) *Manager {
 		failover: readpath.New(&readpath.FailoverDeps{
 			Core:                         d.Core,
 			Cache:                        d.LocationCache,
+			ReadCosts:                    d.ReadCosts,
 			ParallelBroadcast:            d.ParallelBroadcast,
 			DegradedBroadcastParallelism: d.DegradedBroadcastParallelism,
 			DegradedReadsEnabled:         !d.DisableDegradedReads,
