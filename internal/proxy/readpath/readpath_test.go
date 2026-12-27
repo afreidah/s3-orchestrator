@@ -14,6 +14,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -26,6 +27,7 @@ import (
 	"github.com/afreidah/s3-orchestrator/internal/counter/countertest"
 	"github.com/afreidah/s3-orchestrator/internal/observe/telemetry"
 	"github.com/afreidah/s3-orchestrator/internal/proxy/accounting"
+	"github.com/afreidah/s3-orchestrator/internal/s3op"
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
 )
 
@@ -45,6 +47,7 @@ type readTestRuntime struct {
 	backends map[string]backend.ObjectBackend
 	order    []string
 	acct     *accounting.Recorder
+	flags    map[string]core.BackendFlags
 }
 
 // mapLocationCache is a plain map standing in for the object package's
@@ -63,8 +66,9 @@ func (r *readTestRuntime) GetBackend(name string) (backend.ObjectBackend, error)
 	return be, nil
 }
 
-func (r *readTestRuntime) BackendOrder() []string     { return r.order }
-func (r *readTestRuntime) Acct() *accounting.Recorder { return r.acct }
+func (r *readTestRuntime) BackendOrder() []string                     { return r.order }
+func (r *readTestRuntime) Acct() *accounting.Recorder                 { return r.acct }
+func (r *readTestRuntime) BackendFlags(name string) core.BackendFlags { return r.flags[name] }
 
 func (c mapLocationCache) Get(key string) (string, bool) {
 	v, ok := c[key]
@@ -107,6 +111,34 @@ func succeedOn(winner string, seen *[]*core.ObjectLocation) Probe[string] {
 // PUBLIC API
 // -------------------------------------------------------------------------
 
+// TestOrderByReadCost_PreservesOrderOnTies puts c before b in the input
+// so that breaking cost ties by backend name would fail the test.
+func TestOrderByReadCost_PreservesOrderOnTies(t *testing.T) {
+	t.Parallel()
+
+	locations := []core.ObjectLocation{
+		{BackendName: "a"},
+		{BackendName: "c"},
+		{BackendName: "b"},
+	}
+	costs := map[string]int{"a": 90, "b": 10, "c": 10}
+
+	order := orderByReadCost(locations, costs)
+	var got []string
+	for _, loc := range order {
+		got = append(got, loc.BackendName)
+	}
+
+	want := []string{"c", "b", "a"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("backend order = %v, want %v", got, want)
+	}
+	if locations[0].BackendName != "a" {
+		t.Fatalf("first input backend = %q, want a", locations[0].BackendName)
+	}
+
+}
+
 // TestRead_WalksTheCallersLocations verifies Read tries the rows it was handed
 // in order and passes each probe its own row, failing over to the next copy
 // when the first one errors.
@@ -125,6 +157,91 @@ func TestRead_WalksTheCallersLocations(t *testing.T) {
 	}
 	if len(seen) != 2 || seen[0] != &locs[0] || seen[1] != &locs[1] {
 		t.Errorf("probes saw %v, want each caller row in order", seen)
+	}
+}
+
+// TestRead_TriesCheaperCopyFirst verifies that a failed cheap read falls
+// through to the more expensive copy.
+func TestRead_TriesCheaperCopyFirst(t *testing.T) {
+	t.Parallel()
+
+	f, _ := newReadTestFailover(true)
+	f.d.ReadCosts = map[string]int{"a": 90, "b": 10}
+	locations := []core.ObjectLocation{
+		{ObjectKey: readTestKey, BackendName: "a"},
+		{ObjectKey: readTestKey, BackendName: "b"},
+	}
+	var seen []*core.ObjectLocation
+
+	_, winner, err := f.Read(context.Background(), "GetObject", readTestKey, locations, nil, succeedOn("a", &seen))
+	if err != nil || winner != "a" {
+		t.Fatalf("Read winner = %q, err = %v, want a", winner, err)
+	}
+
+	var tried []string
+	for _, loc := range seen {
+		tried = append(tried, loc.BackendName)
+	}
+	if want := []string{"b", "a"}; !slices.Equal(tried, want) {
+		t.Errorf("tried %v, want %v", tried, want)
+	}
+}
+
+// TestRead_SkipsDrainingCopy verifies that a cheaper draining copy is skipped
+// before any backend probe is issued.
+func TestRead_SkipsDrainingCopy(t *testing.T) {
+	t.Parallel()
+
+	f, _ := newReadTestFailover(true)
+	f.d.ReadCosts = map[string]int{"a": 90, "b": 10}
+	f.d.Core.(*readTestRuntime).flags = map[string]core.BackendFlags{
+		"b": core.FlagDraining,
+	}
+
+	locations := []core.ObjectLocation{
+		{ObjectKey: readTestKey, BackendName: "b"},
+		{ObjectKey: readTestKey, BackendName: "a"},
+	}
+	var seen []*core.ObjectLocation
+
+	_, winner, err := f.Read(
+		context.Background(), s3op.GetObject, readTestKey,
+		locations, nil, succeedOn("a", &seen),
+	)
+	if err != nil || winner != "a" {
+		t.Fatalf("Read winner = %q, err = %v, want a and no error", winner, err)
+	}
+	if len(seen) != 1 || seen[0].BackendName != "a" {
+		t.Fatalf("probed %v, want only backend a", seen)
+	}
+}
+
+// TestRead_AllCopiesDraining verifies that configured read costs make a read
+// with only draining copies fail before probing a backend.
+func TestRead_AllCopiesDraining(t *testing.T) {
+	t.Parallel()
+
+	f, _ := newReadTestFailover(true)
+	f.d.ReadCosts = map[string]int{"a": 90, "b": 10}
+	f.d.Core.(*readTestRuntime).flags = map[string]core.BackendFlags{
+		"a": core.FlagDraining,
+		"b": core.FlagDraining,
+	}
+	locations := []core.ObjectLocation{
+		{ObjectKey: readTestKey, BackendName: "a"},
+		{ObjectKey: readTestKey, BackendName: "b"},
+	}
+	var seen []*core.ObjectLocation
+
+	_, winner, err := f.Read(
+		context.Background(), s3op.GetObject, readTestKey,
+		locations, nil, succeedOn("a", &seen),
+	)
+	if !errors.Is(err, core.ErrServiceUnavailable) || winner != "" {
+		t.Fatalf("Read winner = %q, err = %v, want no winner and service unavailable", winner, err)
+	}
+	if len(seen) != 0 {
+		t.Fatalf("probed %d copies, want no probes", len(seen))
 	}
 }
 

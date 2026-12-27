@@ -13,6 +13,7 @@ package readpath
 import (
 	"github.com/afreidah/s3-orchestrator/internal/backend"
 	"github.com/afreidah/s3-orchestrator/internal/proxy/accounting"
+	"github.com/afreidah/s3-orchestrator/internal/store/core"
 )
 
 // ReadRuntime is the subset of *infra.BackendRuntime the Failover orchestrator needs:
@@ -22,6 +23,7 @@ type ReadRuntime interface {
 	GetBackend(name string) (backend.ObjectBackend, error)
 	BackendOrder() []string
 	Acct() *accounting.Recorder
+	BackendFlags(name string) core.BackendFlags
 }
 
 // LocationCache is the subset of the object-package location cache the
