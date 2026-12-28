@@ -73,7 +73,7 @@ func TestHandleInstances_ListsEveryInstance(t *testing.T) {
 		t.Fatalf("instances = %+v, want a and b", resp.Instances)
 	}
 	self, other := resp.Instances[0], resp.Instances[1]
-	if self.Instance.ID != "a" || self.LogLevel != "info" || self.Reload.Status != reloadNotYetStatus || self.ReportedAt.IsZero() {
+	if self.Instance.ID != "a" || self.LogLevel != "info" || self.Reload.Status != adminapi.ReloadNotYet || self.ReportedAt.IsZero() {
 		t.Errorf("own report = %+v", self)
 	}
 	if other.Instance.ID != "b" || other.LogLevel != "debug" {

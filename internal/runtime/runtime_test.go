@@ -33,6 +33,7 @@ import (
 	"github.com/afreidah/s3-orchestrator/internal/config"
 	"github.com/afreidah/s3-orchestrator/internal/proxy/writepath"
 	"github.com/afreidah/s3-orchestrator/internal/reload"
+	"github.com/afreidah/s3-orchestrator/internal/transport/admin/adminapi"
 )
 
 // -------------------------------------------------------------------------
@@ -342,6 +343,27 @@ func TestToAdminReloadStatus_ZeroGenerationSurvives(t *testing.T) {
 	}
 	if !strings.Contains(string(body), `"generation":0`) {
 		t.Errorf("body = %s, want an explicit generation:0", body)
+	}
+}
+
+// TestToAdminReloadStatus_VocabularyMatchesWire pins every reload status to
+// its adminapi twin. The converter copies statuses with string(), so a
+// renamed value would otherwise reach clients that compare against adminapi.
+func TestToAdminReloadStatus_VocabularyMatchesWire(t *testing.T) {
+	t.Parallel()
+	pairs := map[string]string{
+		string(reload.ReloadFullSuccess):      adminapi.ReloadFullSuccess,
+		string(reload.ReloadPartialApplied):   adminapi.ReloadPartialApplied,
+		string(reload.ReloadValidationFailed): adminapi.ReloadValidationFailed,
+		string(reload.ReloadLoadFailed):       adminapi.ReloadLoadFailed,
+		string(reload.HookApplied):            adminapi.ReloadHookApplied,
+		string(reload.HookSkipped):            adminapi.ReloadHookSkipped,
+		string(reload.HookFailed):             adminapi.ReloadHookFailed,
+	}
+	for got, want := range pairs {
+		if got != want {
+			t.Errorf("reload value %q, adminapi value %q", got, want)
+		}
 	}
 }
 

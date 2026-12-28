@@ -38,19 +38,10 @@ func TestOpen_ObjectInspectsDirDescends(t *testing.T) {
 	if m.mode != modeInspect || m.insp.key != "file" {
 		t.Fatalf("open on object: mode=%v key=%q", m.mode, m.insp.key)
 	}
-	// Opening batches two loads: the copy ledger and the tag set. Run each
-	// and assert the ledger load is among them, keyed to the object opened.
-	batch, ok := cmd().(tea.BatchMsg)
-	if !ok {
-		t.Fatalf("open on object result = %#v, want a batch", cmd())
-	}
-	var sawLocations bool
-	for _, c := range batch {
-		if _, isLoc := c().(loadDone); isLoc {
-			sawLocations = true
-		}
-	}
-	if !sawLocations {
+	// Opening batches the copy ledger and tag set loads; only the ledger load
+	// clears the pane's loading state.
+	runCmd(m, cmd)
+	if m.insp.loading {
 		t.Error("open on object did not load the copy ledger")
 	}
 

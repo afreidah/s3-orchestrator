@@ -137,5 +137,5 @@ func replicationReadAt(read time.Time) string {
 	if read.IsZero() {
 		return "unknown"
 	}
-	return read.Format("15:04:05")
+	return read.Format(time.TimeOnly)
 }
