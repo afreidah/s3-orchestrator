@@ -54,7 +54,7 @@ job "demo-services" {
         # Debian rather than alpine: musl has no locale data, so text sorts
         # by byte regardless of collation and the stack under test stops
         # resembling a real deployment.
-        image   = "postgres:16"
+        image   = "ghcr.io/afreidah/postgres:16"
         ports   = ["db"]
         command = "postgres"
         mount {
@@ -125,7 +125,7 @@ job "demo-services" {
       driver = "docker"
 
       config {
-        image = "redis:7.4-alpine"
+        image = "ghcr.io/afreidah/redis:7.4-alpine"
         ports = ["redis"]
       }
 
