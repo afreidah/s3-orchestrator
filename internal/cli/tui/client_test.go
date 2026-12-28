@@ -313,7 +313,8 @@ func TestAPIClient_GetCacheStats_Success(t *testing.T) {
 	}
 }
 
-// TestAPIClient_RunOp_CleanupActions verifies scoped POSTs and their JSON summaries.
+// TestAPIClient_RunOp_CleanupActions checks that retry and requeue POSTs
+// target the selected backend and display the returned counts, including zero.
 func TestAPIClient_RunOp_CleanupActions(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct{ path, body, message string }{

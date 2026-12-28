@@ -15,17 +15,20 @@ package adminctl
 import (
 	"fmt"
 	"io"
-	"net/url"
 
 	"github.com/afreidah/s3-orchestrator/internal/cli/adminclient"
 	"github.com/afreidah/s3-orchestrator/internal/transport/admin/adminapi"
 	"github.com/afreidah/s3-orchestrator/internal/util/humanize"
 )
 
+// cleanupQueueVerbs lists the actions available under cleanup-queue.
+// The command without a verb still displays the queue.
 var cleanupQueueVerbs = []verb{
 	{"retry", "Make queued cleanups due immediately", cleanupQueueRetry},
 }
 
+// cmdCleanupQueue implements `s3-orchestrator admin cleanup-queue`.
+// It shows pending cleanups by default or dispatches the requested verb.
 func cmdCleanupQueue(args []string, c *client) int {
 	if len(args) == 0 {
 		return c.get(adminapi.PathCleanupQueue, nil)
@@ -33,25 +36,21 @@ func cmdCleanupQueue(args []string, c *client) int {
 	return nounCommand("cleanup-queue", cleanupQueueVerbs)(args, c)
 }
 
+// cleanupQueueRetry makes unclaimed rows in backoff due immediately.
+// Without -backend the request covers all backends.
 func cleanupQueueRetry(args []string, c *client) int {
-	fs := c.flags("cleanup-queue retry")
-	backend := fs.String(flagBackend, "", "Scope to a single backend (default: all)")
-	if !c.parse(fs, args) {
+	q, ok := cleanupScope(args, c, "cleanup-queue retry")
+	if !ok {
 		return 1
 	}
-
-	if fs.NArg() != 0 {
-		fmt.Fprintln(c.stderr, "cleanup-queue retry: use -backend NAME to select a backend")
-		return 1
-	}
-	q := url.Values{}
-	setIf(q, adminapi.ParamBackend, *backend)
 	return c.post(
 		adminclient.WithQuery(adminapi.PathCleanupQueueRetry, q),
 		renderCleanupQueueRetry,
 	)
 }
 
+// renderCleanupQueueRetry reports how many rows were scheduled for retry
+// and whether the request targeted one backend or all backends.
 var renderCleanupQueueRetry = typed(func(
 	w io.Writer, resp *adminapi.CleanupQueueRetryResponse,
 ) error {

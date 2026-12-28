@@ -181,5 +181,6 @@ SELECT backend_name, object_key, storage_key, reason, size_bytes FROM moved;
 UPDATE cleanup_queue
 SET next_retry = NOW()
 WHERE claimed_at IS NULL
+  AND next_retry > NOW()
   AND (sqlc.arg(backend)::text = ''
        OR backend_name = sqlc.arg(backend));

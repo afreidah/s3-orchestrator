@@ -160,6 +160,8 @@ func TestCleanupDLQItems_Mapping(t *testing.T) {
 	}
 }
 
+// TestHandleCleanupQueueRetry checks the backend passed to the store,
+// the scheduled row count in the response and the status on store errors.
 func TestHandleCleanupQueueRetry(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {

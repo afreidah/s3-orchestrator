@@ -165,13 +165,18 @@ func (r requeueResult) describe() string {
 		humanize.Count(r.Requeued, "row", "rows"), cmp.Or(r.Backend, "all backends"))
 }
 
-// retryCleanupResult reports rows scheduled for retry before the worker runs.
+// retryCleanupResult reports how many rows the admin request made due.
+// The cleanup worker attempts the deletes on a later pass.
 type retryCleanupResult struct {
 	adminapi.CleanupQueueRetryResponse
 }
 
+// skipReason returns an empty string because a successful request with
+// no matching rows still ran and should display its zero count.
 func (r retryCleanupResult) skipReason() string { return "" }
 
+// describe summarizes the number of rows scheduled for retry and names
+// the selected backend, falling back to all backends for an empty scope.
 func (r retryCleanupResult) describe() string {
 	return fmt.Sprintf("scheduled %s for retry on %s",
 		humanize.Count(r.Retried, "row", "rows"), cmp.Or(r.Backend, "all backends"))

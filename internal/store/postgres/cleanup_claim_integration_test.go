@@ -870,6 +870,8 @@ func TestStoreInt_CleanupQueue_QueryErrorsWrapped(t *testing.T) {
 	}
 }
 
+// TestStoreInt_RetryCleanupQueue runs the shared retry checks against
+// PostgreSQL with isolated queue and dead-letter tables.
 func TestStoreInt_RetryCleanupQueue(t *testing.T) {
 	s := adapterPgStore(t)
 	resetCleanupTablesPg(t, s)

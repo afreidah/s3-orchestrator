@@ -4,7 +4,7 @@
 // Author: Alex Freidah
 //
 // Checks the retry request and row count for one backend and all backends.
-// A positional backend name must fail before the CLI sends a global retry.
+// Cleanup commands must reject positional backend names before sending a request.
 // -------------------------------------------------------------------------------
 
 package adminctl
@@ -17,6 +17,8 @@ import (
 	"testing"
 )
 
+// TestCleanupQueueRetry checks the request scope and the displayed row
+// count for both single-backend and global retries.
 func TestCleanupQueueRetry(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -46,14 +48,25 @@ func TestCleanupQueueRetry(t *testing.T) {
 	}
 }
 
-func TestCleanupQueueRetryRejectsPositionalBackend(t *testing.T) {
+// TestCleanupScopeRejectsPositionalBackend verifies that a bare backend
+// name cannot accidentally trigger a request against every backend.
+func TestCleanupScopeRejectsPositionalBackend(t *testing.T) {
 	t.Parallel()
-	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
-		t.Error("invalid scope must not trigger a global retry")
-	}))
-	defer srv.Close()
-	var stdout, stderr bytes.Buffer
-	if code := Command("cleanup-queue", []string{"retry", "b2"}, srv.URL, testCreds, &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "-backend") {
-		t.Fatalf("exit %d: %s", code, stderr.String())
+	for _, tc := range []struct{ noun, verb string }{
+		{"cleanup-queue", "retry"},
+		{"cleanup-dlq", "list"},
+		{"cleanup-dlq", "requeue"},
+	} {
+		t.Run(tc.noun+" "+tc.verb, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+			}))
+			defer srv.Close()
+			var stdout, stderr bytes.Buffer
+			code := Command(tc.noun, []string{tc.verb, "b2"}, srv.URL, testCreds, &stdout, &stderr)
+			if code == 0 || !strings.Contains(stderr.String(), "-backend") {
+				t.Fatalf("exit %d: %s", code, stderr.String())
+			}
+		})
 	}
 }

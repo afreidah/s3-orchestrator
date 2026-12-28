@@ -847,6 +847,8 @@ func assertOrphanBytes(t *testing.T, s *Store, backend string, want int64) {
 	}
 }
 
+// TestRetryCleanupQueue checks that SQLite advances only unclaimed rows
+// in backoff for the selected backend or for all backends.
 func TestRetryCleanupQueue(t *testing.T) {
 	s := newTestStore(t)
 	storetest.CheckCleanupRetry(t, s, func(backend, key string) core.CleanupItem {

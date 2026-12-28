@@ -494,6 +494,7 @@ const retryCleanupQueue = `-- name: RetryCleanupQueue :execrows
 UPDATE cleanup_queue
 SET next_retry = NOW()
 WHERE claimed_at IS NULL
+  AND next_retry > NOW()
   AND ($1::text = ''
        OR backend_name = $1)
 `

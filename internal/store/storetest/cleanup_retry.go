@@ -16,8 +16,9 @@ import (
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
 )
 
-// CheckCleanupRetry exercises the worker's claim path against an empty queue.
-// enqueue returns a fresh row still held by the writer.
+// CheckCleanupRetry verifies that manual retries make only unclaimed
+// rows in backoff due immediately, preserving attempts, existing claims,
+// overdue rows and dead-letter entries.
 func CheckCleanupRetry(t *testing.T, s core.CleanupStore, enqueue func(backend, key string) core.CleanupItem) {
 	t.Helper()
 	ctx := t.Context()
@@ -43,6 +44,9 @@ func CheckCleanupRetry(t *testing.T, s core.CleanupStore, enqueue func(backend, 
 	// The first claim stays held while the global retry makes b due.
 	checkRetryClaim(t, s, "", b.ID)
 
+	overdue := enqueue("backend-a", "overdue")
+	checkOverdueCleanup(t, s, &overdue)
+
 	if ok, err := s.RetryCleanupItem(ctx, &held, time.Hour, "offline"); err != nil || !ok {
 		t.Fatalf("original claim lost: %v, %v", ok, err)
 	}
@@ -51,6 +55,21 @@ func CheckCleanupRetry(t *testing.T, s core.CleanupStore, enqueue func(backend, 
 	}
 }
 
+// checkOverdueCleanup releases a row with a retry time in the past and
+// verifies that a manual retry leaves it out of the updated row count.
+func checkOverdueCleanup(t *testing.T, s core.CleanupStore, item *core.CleanupItem) {
+	t.Helper()
+	ctx := t.Context()
+	if ok, err := s.RetryCleanupItem(ctx, item, -time.Hour, "offline"); err != nil || !ok {
+		t.Fatalf("schedule overdue cleanup: %v, %v", ok, err)
+	}
+	if n, err := s.RetryCleanupQueue(ctx, item.BackendName); err != nil || n != 0 {
+		t.Fatalf("retry overdue cleanup: %d, %v, want 0", n, err)
+	}
+}
+
+// claimDueCleanups claims due rows as the worker would, using a grace
+// cutoff that keeps the test's fresh claims out of the batch.
 func claimDueCleanups(t *testing.T, s core.CleanupStore) []core.CleanupItem {
 	t.Helper()
 	items, err := s.ClaimPendingCleanups(t.Context(), 10, "worker", time.Now().Add(-time.Hour))
@@ -60,6 +79,8 @@ func claimDueCleanups(t *testing.T, s core.CleanupStore) []core.CleanupItem {
 	return items
 }
 
+// checkRetryClaim verifies that a manual retry makes only the expected
+// row claimable and preserves its previous attempt count.
 func checkRetryClaim(t *testing.T, s core.CleanupStore, backend string, wantID int64) {
 	t.Helper()
 	if n, err := s.RetryCleanupQueue(t.Context(), backend); err != nil || n != 1 {
