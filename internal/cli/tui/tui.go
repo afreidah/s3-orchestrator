@@ -56,6 +56,7 @@ type adminClient interface {
 	GetReplicationStatus(ctx context.Context) (*adminapi.ReplicationStatusResponse, error)
 	GetWorkers(ctx context.Context) (*adminapi.WorkersResponse, error)
 	GetConfig(ctx context.Context) (*adminapi.ConfigResponse, error)
+	GetInstances(ctx context.Context) (*adminapi.InstancesResponse, error)
 	GetCleanupQueue(ctx context.Context) (*adminapi.CleanupQueueResponse, error)
 	GetCleanupDLQ(ctx context.Context) (*adminapi.CleanupDLQResponse, error)
 	ListUnhashed(ctx context.Context, managed *bool) (*adminapi.CopyListResponse, error)
@@ -277,9 +278,6 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case errMsg:
 		m.loading = false
 		m.err = msg.err
-		return m, nil
-	case tagsLoadedMsg:
-		m.applyTags(msg)
 		return m, nil
 	case scrubKeyMsg:
 		return m.applyScrubKey(msg)

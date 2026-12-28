@@ -26,14 +26,6 @@ import (
 )
 
 // -------------------------------------------------------------------------
-// CONSTANTS
-// -------------------------------------------------------------------------
-
-// reloadNotYetStatus is the reload-status placeholder reported before the
-// first SIGHUP of the process.
-const reloadNotYetStatus = "no_reload_yet"
-
-// -------------------------------------------------------------------------
 // INTERNALS
 // -------------------------------------------------------------------------
 
@@ -43,16 +35,16 @@ func (h *Handler) handleReloadStatus(w http.ResponseWriter, _ *http.Request) {
 	httputil.WriteJSON(w, http.StatusOK, h.reloadState())
 }
 
-// reloadState is this instance's most recent reload result, or a
-// "no_reload_yet" placeholder when SIGHUP has not fired since startup or the
-// runtime has not wired the provider.
+// reloadState is this instance's most recent reload result, or the not-yet
+// placeholder when SIGHUP has not fired since startup or the runtime has not
+// wired the provider.
 func (h *Handler) reloadState() adminapi.ReloadStatusResponse {
 	if h.reloadStatus != nil {
 		if result := h.reloadStatus(); result != nil {
 			return *result
 		}
 	}
-	return adminapi.ReloadStatusResponse{Status: reloadNotYetStatus}
+	return adminapi.ReloadStatusResponse{Status: adminapi.ReloadNotYet}
 }
 
 // levelName is the log level this instance runs at, as the API reports it.

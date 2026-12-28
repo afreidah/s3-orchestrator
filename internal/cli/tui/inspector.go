@@ -57,27 +57,15 @@ func (m *model) loadLocations(key string) tea.Cmd {
 	}, (*model).applyLocations, func(m *model, err error) { m.insp.failed(err) })
 }
 
-// tagsLoadedMsg carries an object's tag set, or the error that prevented
-// reading it.
-type tagsLoadedMsg struct {
-	tags []adminapi.ObjectTag
-	err  error
-}
-
-// loadTags returns a command that fetches key's tag set off the main loop.
-//
-// Separate from the locations load so a tag read that fails leaves the copy
-// ledger intact: the ledger is what the pane exists for, and tags are context
-// beside it.
+// loadTags returns a command that fetches key's tag set off the main loop. A
+// failed read clears the set and leaves the pane's load state alone, so the
+// copy ledger the pane exists for stays on screen.
 func (m *model) loadTags(key string) tea.Cmd {
 	client := m.client
-	return func() tea.Msg {
-		resp, err := client.GetObjectTags(context.Background(), key)
-		if err != nil {
-			return tagsLoadedMsg{err: err}
-		}
-		return tagsLoadedMsg{tags: resp.Tags}
-	}
+	return fetchCmd(noPoll, func(ctx context.Context) (*adminapi.ObjectTagsResponse, error) {
+		return client.GetObjectTags(ctx, key)
+	}, func(m *model, resp *adminapi.ObjectTagsResponse) { m.insp.tags = resp.Tags },
+		func(m *model, _ error) { m.insp.tags = nil })
 }
 
 // scrubKeyMsg carries the outcome of a targeted scrub.
@@ -112,19 +100,6 @@ func (m *model) applyLocations(resp *adminapi.ObjectLocationsResponse) {
 	m.insp.table.SetRows(rowsOf(resp.Locations, locationRow))
 	m.insp.table.SetCursor(0)
 	m.insp.loaded()
-}
-
-// applyTags folds a loaded tag set into the inspector state.
-//
-// A failed read leaves the set empty and does not set insp.err: the pane's
-// error line belongs to the copy ledger, and blanking that because tags could
-// not be read would hide what the operator opened the pane to see.
-func (m *model) applyTags(msg tagsLoadedMsg) {
-	if msg.err != nil {
-		m.insp.tags = nil
-		return
-	}
-	m.insp.tags = msg.tags
 }
 
 // handleInspectKey applies inspector-level keys (quit, back, reload) and

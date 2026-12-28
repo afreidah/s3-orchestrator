@@ -118,6 +118,12 @@ func (c *apiClient) GetConfig(ctx context.Context) (*adminapi.ConfigResponse, er
 	return c.c.Get[adminapi.ConfigResponse](ctx, adminapi.PathConfig, nil)
 }
 
+// GetInstances fetches every running instance's report, the answering
+// instance's first. Without Redis only the answering instance reports.
+func (c *apiClient) GetInstances(ctx context.Context) (*adminapi.InstancesResponse, error) {
+	return c.c.Get[adminapi.InstancesResponse](ctx, adminapi.PathInstances, nil)
+}
+
 // GetCleanupQueue fetches the pending-cleanup depth and a page of rows awaiting
 // a successful backend delete.
 func (c *apiClient) GetCleanupQueue(ctx context.Context) (*adminapi.CleanupQueueResponse, error) {

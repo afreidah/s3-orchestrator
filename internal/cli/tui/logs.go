@@ -212,7 +212,7 @@ func (m *model) renderLogLines() string {
 func logLine(e *adminapi.LogEntry, msgW int) string {
 	level := levelStyle(e.Level).Render(fmt.Sprintf("%-*s", logLevelWidth, truncate(e.Level, logLevelWidth)))
 	return fmt.Sprintf("%-*s %s %-*s %s",
-		logTimeWidth, e.Time.Format("15:04:05"),
+		logTimeWidth, e.Time.Format(time.TimeOnly),
 		level,
 		logComponentWidth, truncate(e.Component, logComponentWidth),
 		truncate(logMessage(e), msgW),
