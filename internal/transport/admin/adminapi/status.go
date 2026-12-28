@@ -215,9 +215,9 @@ type LogLevelResponse struct {
 }
 
 // ReloadStatusResponse reports the most recent config reload. Status is
-// "no_reload_yet" until SIGHUP fires for the first time, and every other field
-// is absent in that state; afterwards it carries the coordinator's outcome for
-// the pass. Generation is a pointer so a real generation 0 is still reported.
+// ReloadNotYet until SIGHUP fires for the first time, and every other field is
+// absent in that state; afterwards it carries the coordinator's outcome for the
+// pass. Generation is a pointer so a real generation 0 is still reported.
 type ReloadStatusResponse struct {
 	Status          string              `json:"status"`
 	Generation      *int64              `json:"generation,omitempty"`
@@ -244,6 +244,25 @@ type ReloadHookOutcome struct {
 	Status string `json:"status"`
 	Error  string `json:"error,omitempty"`
 }
+
+// The values ReloadStatusResponse.Status takes. A validation or load failure
+// leaves the running config as it was. Defined here so a client reads the
+// vocabulary from the wire package instead of the server's reload internals.
+const (
+	ReloadNotYet           = "no_reload_yet"
+	ReloadFullSuccess      = "full_success"
+	ReloadPartialApplied   = "partial_applied"
+	ReloadValidationFailed = "validation_failed"
+	ReloadLoadFailed       = "load_failed"
+)
+
+// The values ReloadHookOutcome.Status takes. Error is set only on a failed
+// hook.
+const (
+	ReloadHookApplied = "applied"
+	ReloadHookSkipped = "skipped"
+	ReloadHookFailed  = "failed"
+)
 
 // SetLogLevelRequest is the body of the log-level write: the level to apply.
 // Valid values are debug, info, warn and error.

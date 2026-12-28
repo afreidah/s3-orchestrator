@@ -83,6 +83,10 @@ func (errLister) GetConfig(_ context.Context) (*adminapi.ConfigResponse, error) 
 	return nil, errors.New("nope")
 }
 
+func (errLister) GetInstances(_ context.Context) (*adminapi.InstancesResponse, error) {
+	return nil, errors.New("nope")
+}
+
 func (errLister) GetCleanupQueue(_ context.Context) (*adminapi.CleanupQueueResponse, error) {
 	return nil, errors.New("nope")
 }

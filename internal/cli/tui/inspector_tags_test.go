@@ -62,22 +62,24 @@ func TestInspectView_TagsSurviveTheFrame(t *testing.T) {
 	m.applyLocations(&adminapi.ObjectLocationsResponse{
 		Locations: []adminapi.ObjectLocation{{Backend: "minio-1"}, {Backend: "minio-2"}},
 	})
-	m.applyTags(tagsLoadedMsg{tags: []adminapi.ObjectTag{{Key: "retain", Value: "30d"}}})
+	m.insp.tags = []adminapi.ObjectTag{{Key: "retain", Value: "30d"}}
 
 	if got := m.inspectView(); !strings.Contains(got, "retain=30d") {
 		t.Errorf("inspectView dropped the tag line:\n%s", got)
 	}
 }
 
-// TestApplyTags_LoadFailureKeepsTheLedger verifies a failed tag read leaves
-// the inspector's error line alone. Blanking it would hide the copy ledger
-// behind a message about something the operator did not open the pane for.
-func TestApplyTags_LoadFailureKeepsTheLedger(t *testing.T) {
+// TestLoadTags_FailureKeepsTheLedger verifies a failed tag read clears the
+// set and leaves the inspector's error line alone. Blanking it would hide the
+// copy ledger behind a message about something the operator did not open the
+// pane for.
+func TestLoadTags_FailureKeepsTheLedger(t *testing.T) {
 	t.Parallel()
-	m := &model{}
+	m := initialModel(&fakeLister{tagsErr: errors.New("tag read failed")})
 	m.insp.locations = []adminapi.ObjectLocation{{Backend: "b1"}}
+	m.insp.tags = []adminapi.ObjectTag{{Key: "stale", Value: "1"}}
 
-	m.applyTags(tagsLoadedMsg{err: errors.New("tag read failed")})
+	runCmd(m, m.loadTags("k"))
 
 	if m.insp.err != nil {
 		t.Errorf("inspector error set by a tag failure: %v", m.insp.err)
@@ -87,33 +89,6 @@ func TestApplyTags_LoadFailureKeepsTheLedger(t *testing.T) {
 	}
 	if len(m.insp.tags) != 0 {
 		t.Errorf("expected no tags after a failed read, got %+v", m.insp.tags)
-	}
-}
-
-// TestApplyTags_StoresLoadedSet verifies a successful read lands on the pane.
-func TestApplyTags_StoresLoadedSet(t *testing.T) {
-	t.Parallel()
-	m := &model{}
-
-	m.applyTags(tagsLoadedMsg{tags: []adminapi.ObjectTag{{Key: "a", Value: "1"}}})
-
-	if len(m.insp.tags) != 1 || m.insp.tags[0].Key != "a" {
-		t.Errorf("tags = %+v, want the loaded set", m.insp.tags)
-	}
-}
-
-// TestLoadTags_ReportsTheError verifies the command surfaces a client failure
-// as a message rather than panicking or returning a nil set silently.
-func TestLoadTags_ReportsTheError(t *testing.T) {
-	t.Parallel()
-	m := initialModel(&fakeLister{tagsErr: errors.New("boom")})
-
-	msg, ok := m.loadTags("k")().(tagsLoadedMsg)
-	if !ok {
-		t.Fatal("expected a tagsLoadedMsg")
-	}
-	if msg.err == nil {
-		t.Error("expected the client error to be carried")
 	}
 }
 
@@ -207,23 +182,18 @@ func TestTagsSaved_LeavesAnotherObjectAlone(t *testing.T) {
 	}
 }
 
-// TestLoadTags_CarriesTheSet verifies the command returns what the client gave
-// it, keyed by the object under inspection.
-func TestLoadTags_CarriesTheSet(t *testing.T) {
+// TestLoadTags_StoresTheSet verifies a successful read lands the set the
+// client returned for the key on the pane.
+func TestLoadTags_StoresTheSet(t *testing.T) {
 	t.Parallel()
 	f := &fakeLister{tags: map[string][]adminapi.ObjectTag{
 		"k": {{Key: "retain", Value: "30d"}},
 	}}
 	m := initialModel(f)
 
-	msg, ok := m.loadTags("k")().(tagsLoadedMsg)
-	if !ok {
-		t.Fatal("expected a tagsLoadedMsg")
-	}
-	if msg.err != nil {
-		t.Fatalf("unexpected error: %v", msg.err)
-	}
-	if len(msg.tags) != 1 || msg.tags[0].Key != "retain" {
-		t.Errorf("tags = %+v, want the seeded set", msg.tags)
+	runCmd(m, m.loadTags("k"))
+
+	if len(m.insp.tags) != 1 || m.insp.tags[0].Key != "retain" {
+		t.Errorf("tags = %+v, want the seeded set", m.insp.tags)
 	}
 }

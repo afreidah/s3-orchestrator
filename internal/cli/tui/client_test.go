@@ -174,6 +174,30 @@ func TestAPIClient_GetReplicationStatus_Success(t *testing.T) {
 	}
 }
 
+// TestAPIClient_GetInstances_Success asserts the request path and that each
+// instance's reload block decodes.
+func TestAPIClient_GetInstances_Success(t *testing.T) {
+	t.Parallel()
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		_, _ = w.Write([]byte(`{"instances":[{"instance":{"id":"host-a1"},"reload":{"status":"full_success","generation":3}}]}`))
+	}))
+	defer srv.Close()
+
+	resp, err := newAPIClient(testTarget(srv.URL)).GetInstances(context.Background())
+	if err != nil {
+		t.Fatalf("GetInstances: %v", err)
+	}
+	if gotPath != adminapi.PathInstances {
+		t.Errorf("path = %q, want %s", gotPath, adminapi.PathInstances)
+	}
+	if len(resp.Instances) != 1 || resp.Instances[0].Instance.ID != "host-a1" ||
+		resp.Instances[0].Reload.Status != adminapi.ReloadFullSuccess || *resp.Instances[0].Reload.Generation != 3 {
+		t.Errorf("resp = %+v", resp)
+	}
+}
+
 // TestAPIClient_ListObjects_ErrorStatus surfaces a >= 400 response as an error.
 func TestAPIClient_ListObjects_ErrorStatus(t *testing.T) {
 	t.Parallel()

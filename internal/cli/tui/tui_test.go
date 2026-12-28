@@ -41,6 +41,8 @@ type fakeLister struct {
 	replic    *adminapi.ReplicationStatusResponse
 	workers   *adminapi.WorkersResponse
 	config    *adminapi.ConfigResponse
+	instances *adminapi.InstancesResponse
+	instErr   error // when set, GetInstances fails
 	cleanupQ  *adminapi.CleanupQueueResponse
 	cleanupD  *adminapi.CleanupDLQResponse
 	cacheStat *adminapi.CacheStatsResponse
@@ -161,6 +163,17 @@ func (f *fakeLister) GetConfig(_ context.Context) (*adminapi.ConfigResponse, err
 		return f.config, nil
 	}
 	return &adminapi.ConfigResponse{}, nil
+}
+
+// GetInstances returns the seeded reports, or none.
+func (f *fakeLister) GetInstances(_ context.Context) (*adminapi.InstancesResponse, error) {
+	if f.instErr != nil {
+		return nil, f.instErr
+	}
+	if f.instances != nil {
+		return f.instances, nil
+	}
+	return &adminapi.InstancesResponse{}, nil
 }
 
 func (f *fakeLister) GetCleanupQueue(_ context.Context) (*adminapi.CleanupQueueResponse, error) {
@@ -309,6 +322,22 @@ func (f *fakeLister) RunOp(_ context.Context, _ *opsAction, req opsRequest) (adm
 		events = []adminstream.Event{{Kind: adminstream.KindResult, Outcome: adminstream.OutcomeOK, Message: "ok"}}
 	}
 	return adminclient.NewSliceStream(events...), nil
+}
+
+// runCmd runs cmd and folds each message it yields into m, running a batch's
+// commands one after another as the program loop would.
+func runCmd(m *model, cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	msg := cmd()
+	if batch, ok := msg.(tea.BatchMsg); ok {
+		for _, c := range batch {
+			runCmd(m, c)
+		}
+		return
+	}
+	m.Update(msg)
 }
 
 // startOnFiles starts the program at the given width and switches to the Files

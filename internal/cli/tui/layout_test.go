@@ -190,7 +190,7 @@ func TestFrame_StacksPanesInOrder(t *testing.T) {
 	m.mode = modeInspect
 	m.insp.table = newTable(inspectorColumns)
 	m.applyLocations(&adminapi.ObjectLocationsResponse{Locations: []adminapi.ObjectLocation{{Backend: "minio-1"}}})
-	m.applyTags(tagsLoadedMsg{tags: []adminapi.ObjectTag{{Key: "retain", Value: "30d"}}})
+	m.insp.tags = []adminapi.ObjectTag{{Key: "retain", Value: "30d"}}
 
 	view := m.contentView()
 	tags, row := strings.Index(view, "retain=30d"), strings.Index(view, "minio-1")

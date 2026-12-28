@@ -25,6 +25,7 @@ package tui
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/afreidah/s3-orchestrator/internal/cli/output"
 	"github.com/afreidah/s3-orchestrator/internal/store/core"
@@ -138,7 +139,7 @@ func (m *model) recentActions() string {
 		if !e.ok {
 			style = statusErrStyle
 		}
-		lines = append(lines, pathStyle.Render(e.at.Format("15:04:05"))+"  "+style.Render(e.text))
+		lines = append(lines, pathStyle.Render(e.at.Format(time.TimeOnly))+"  "+style.Render(e.text))
 	}
 	return strings.Join(lines, "\n")
 }
