@@ -69,7 +69,7 @@ services:
     # Debian rather than alpine: musl has no locale data, so text sorts by byte
     # regardless of collation and the stack under test stops resembling a real
     # deployment.
-    image: postgres:16
+    image: ghcr.io/afreidah/postgres:16
     # The stock buffer and checkpoint settings checkpoint every 5 minutes, and
     # the full-page writes after each one stall commits for long enough to show
     # up as multi-second write latency in a perf run on a shared laptop disk.
@@ -100,7 +100,7 @@ services:
 
   # Shared usage counters, for running more than one instance against it.
   redis:
-    image: redis:7.4-alpine
+    image: ghcr.io/afreidah/redis:7.4-alpine
     ports:
       - "16379:6379"
     healthcheck:

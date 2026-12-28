@@ -65,9 +65,10 @@ func adapterPgStore(tb testing.TB) *Store {
 		// Debian rather than alpine: musl has no locale data, so every
 		// collation degrades to byte order and a query that forgot its
 		// COLLATE "C" would pass every ordering assertion here. glibc
-		// orders text the way a real deployment does.
+		// orders text the way a real deployment does. Pulled from the
+		// project's GHCR mirror, since Docker Hub limits anonymous pulls.
 		ctr, err := tcpostgres.Run(ctx,
-			"postgres:16",
+			"ghcr.io/afreidah/postgres:16",
 			tcpostgres.WithDatabase("adapter_test"),
 			tcpostgres.WithUsername("s3proxy"),
 			tcpostgres.WithPassword("s3proxy"),

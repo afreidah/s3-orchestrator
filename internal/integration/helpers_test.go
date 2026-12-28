@@ -99,9 +99,10 @@ type minioInstance struct {
 func mustStartPostgres(ctx context.Context) *tcpostgres.PostgresContainer {
 	// Debian rather than alpine, matching the store package's fixture: musl
 	// has no locale data, so text sorts by byte there whatever collation a
-	// query asks for, and an ordering regression would go unnoticed.
+	// query asks for, and an ordering regression would go unnoticed. Pulled
+	// from the project's GHCR mirror, since Docker Hub limits anonymous pulls.
 	c, err := tcpostgres.Run(ctx,
-		"postgres:16",
+		"ghcr.io/afreidah/postgres:16",
 		tcpostgres.WithDatabase("s3proxy_test"),
 		tcpostgres.WithUsername("s3proxy"),
 		tcpostgres.WithPassword("s3proxy"),
@@ -162,7 +163,7 @@ func mustStartMinios(ctx context.Context) []minioInstance {
 // mustStartRedis launches the Redis testcontainer and exports
 // REDIS_ADDR for downstream config consumption.
 func mustStartRedis(ctx context.Context) *tcredis.RedisContainer {
-	c, err := tcredis.Run(ctx, "redis:7-alpine")
+	c, err := tcredis.Run(ctx, "ghcr.io/afreidah/redis:7.4-alpine")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to start redis: %v\n", err)
 		os.Exit(1)
@@ -420,7 +421,6 @@ func TestMain(m *testing.M) {
 
 	os.Exit(code)
 }
-
 
 // newS3Client returns an AWS SDK v2 S3 client pointed at the in-process proxy.
 func newS3Client(t *testing.T) *s3.Client {

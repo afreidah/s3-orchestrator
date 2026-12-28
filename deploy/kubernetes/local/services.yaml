@@ -56,7 +56,7 @@ spec:
           # Debian rather than alpine: musl has no locale data, so text sorts
           # by byte regardless of collation and the stack under test stops
           # resembling a real deployment.
-          image: postgres:16
+          image: ghcr.io/afreidah/postgres:16
           # The stock buffer and checkpoint settings stall commits under a
           # perf run; the same settings as docker-compose.test.yml. The
           # connection limit covers three pods at the shared config's
@@ -137,7 +137,7 @@ spec:
     spec:
       containers:
         - name: redis
-          image: redis:7.4-alpine
+          image: ghcr.io/afreidah/redis:7.4-alpine
           ports:
             - name: redis
               containerPort: 6379
