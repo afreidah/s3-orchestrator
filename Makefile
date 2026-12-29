@@ -136,9 +136,10 @@ check: ## Run fast local checks for contributor iteration
 	$(MAKE) vet
 	$(MAKE) doc-stub-check
 
-# Keep in sync with the version pinned in .github/workflows/ci.yml.
+# Prefer a golangci-lint already on PATH over building one. CI installs the
+# release binary at the version its lint job names, so keep the two in sync.
 GOLANGCI_VERSION ?= v2.14.0
-GOLANGCI := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)
+GOLANGCI := $(shell command -v golangci-lint 2>/dev/null || echo go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION))
 
 # Which modernizers exist is decided by this pin; which ones apply is decided
 # by the go directive in go.mod, so only this has to be bumped by hand.
