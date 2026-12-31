@@ -500,8 +500,8 @@ jobs:
           install-only: true
 
       # Through the target rather than calling goreleaser directly, so this job
-      # and the Forgejo one that publishes to apt build the package the same
-      # way. Invoking it here separately is what let the two drift apart.
+      # and the deploy workflow that publishes to apt build the package the
+      # same way.
       - name: Build and lint debs
         run: make deb-lint
 
