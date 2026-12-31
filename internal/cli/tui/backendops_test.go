@@ -101,12 +101,13 @@ func TestBackendActions_EveryEntryNamesTheBackend(t *testing.T) {
 
 // TestBackendActions_StreamTheirProgress asserts every entry that reads or
 // rewrites a backend's copies streams, so a caller watching one sees it move.
-// Requeue only moves queue rows and answers with one summary.
+// Requeue and retry update queue rows and return a single summary.
 func TestBackendActions_StreamTheirProgress(t *testing.T) {
 	t.Parallel()
 
 	for _, a := range backendActions() {
-		if oneShot := a.path == adminapi.PathCleanupDLQRequeue; oneShot != (a.result != nil) {
+		oneShot := a.path == adminapi.PathCleanupDLQRequeue || a.path == adminapi.PathCleanupQueueRetry
+		if oneShot != (a.result != nil) {
 			t.Errorf("%s: one-shot decoder = %v, want %v", a.label, a.result != nil, oneShot)
 		}
 	}

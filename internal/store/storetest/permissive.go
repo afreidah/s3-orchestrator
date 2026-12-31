@@ -105,6 +105,7 @@ func Permissive(m *MockMetadataStore) {
 	r.RecordPart(a, a).Return(nil, nil).AnyTimes()
 	r.ReconcileUsage(a).Return(nil, nil).AnyTimes()
 	r.RequeueCleanupDLQ(a, a).Return(int64(0), nil).AnyTimes()
+	r.RetryCleanupQueue(a, a).Return(int64(0), nil).AnyTimes()
 	r.RetryCleanupItem(a, a, a, a).Return(false, nil).AnyTimes()
 	r.RetryNotification(a, a, a, a).Return(nil).AnyTimes()
 	r.ScanMultipartUploads(a, a, a, a).Return(nil, nil).AnyTimes()

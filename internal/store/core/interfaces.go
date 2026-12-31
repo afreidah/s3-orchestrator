@@ -173,6 +173,9 @@ type ReplicationStore interface {
 // and releases the claim, and MoveCleanupToDLQ graduates an exhausted row; both
 // report false for a lost claim.
 //
+// RetryCleanupQueue makes unclaimed rows still in backoff due immediately
+// without resetting their attempt counts. An empty backend targets all backends.
+//
 // RequeueCleanupDLQ sends dead-lettered rows back with fresh attempts. An empty
 // backend in the DLQ calls means every backend.
 type CleanupStore interface {
@@ -180,6 +183,7 @@ type CleanupStore interface {
 	ClaimPendingCleanups(ctx context.Context, limit int, instanceID string, graceCutoff time.Time) ([]CleanupItem, error)
 	CompleteCleanupItems(ctx context.Context, items []CleanupItem) ([]int64, error)
 	RetryCleanupItem(ctx context.Context, item *CleanupItem, backoff time.Duration, lastError string) (bool, error)
+	RetryCleanupQueue(ctx context.Context, backend string) (int64, error)
 	CleanupQueueDepth(ctx context.Context) (int64, error)
 	SweepStaleCleanupQueueRows(ctx context.Context, storageKey, backend string) (int64, error)
 

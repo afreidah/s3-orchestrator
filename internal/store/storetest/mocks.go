@@ -1267,6 +1267,21 @@ func (mr *MockMetadataStoreMockRecorder) RetryCleanupItem(ctx, item, backoff, la
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RetryCleanupItem", reflect.TypeOf((*MockMetadataStore)(nil).RetryCleanupItem), ctx, item, backoff, lastError)
 }
 
+// RetryCleanupQueue mocks base method.
+func (m *MockMetadataStore) RetryCleanupQueue(ctx context.Context, backend string) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RetryCleanupQueue", ctx, backend)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RetryCleanupQueue indicates an expected call of RetryCleanupQueue.
+func (mr *MockMetadataStoreMockRecorder) RetryCleanupQueue(ctx, backend any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RetryCleanupQueue", reflect.TypeOf((*MockMetadataStore)(nil).RetryCleanupQueue), ctx, backend)
+}
+
 // RetryNotification mocks base method.
 func (m *MockMetadataStore) RetryNotification(ctx context.Context, id int64, backoff time.Duration, lastError string) error {
 	m.ctrl.T.Helper()

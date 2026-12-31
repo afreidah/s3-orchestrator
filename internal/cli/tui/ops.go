@@ -77,6 +77,8 @@ func backendActions() []opsAction {
 			"Reconcile metadata against this backend's storage?", nil),
 		post("Requeue dead-lettered cleanups", adminapi.PathCleanupDLQRequeue,
 			"Requeue every dead-lettered cleanup row on this backend?", decodeOneShot[requeueResult]),
+		post("Retry queued cleanups", adminapi.PathCleanupQueueRetry,
+			"Make all unclaimed cleanups on this backend due on the next worker pass?", decodeOneShot[retryCleanupResult]),
 		post("Encrypt existing objects", adminapi.PathEncryptExisting,
 			"Read and rewrite every plaintext copy on this backend as ciphertext?", nil),
 		post("Decrypt existing objects", adminapi.PathDecryptExisting,

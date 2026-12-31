@@ -32,7 +32,7 @@ var cleanupDLQVerbs = []verb{
 
 // cleanupDLQList renders the dead-letter listing, scoped by -backend.
 func cleanupDLQList(args []string, c *client) int {
-	q, ok := cleanupDLQScope(args, c, "cleanup-dlq list")
+	q, ok := cleanupScope(args, c, "cleanup-dlq list")
 	if !ok {
 		return 1
 	}
@@ -42,20 +42,26 @@ func cleanupDLQList(args []string, c *client) int {
 // cleanupDLQRequeue moves dead-lettered rows back into the queue, scoped by
 // -backend.
 func cleanupDLQRequeue(args []string, c *client) int {
-	q, ok := cleanupDLQScope(args, c, "cleanup-dlq requeue")
+	q, ok := cleanupScope(args, c, "cleanup-dlq requeue")
 	if !ok {
 		return 1
 	}
 	return c.post(adminclient.WithQuery(adminapi.PathCleanupDLQRequeue, q), renderCleanupDLQRequeue)
 }
 
-// cleanupDLQScope parses the -backend flag both verbs take into the query.
-func cleanupDLQScope(args []string, c *client, name string) (url.Values, bool) {
+// cleanupScope parses the optional -backend flag shared by cleanup
+// commands and rejects unexpected positional arguments.
+func cleanupScope(args []string, c *client, name string) (url.Values, bool) {
 	fs := c.flags(name)
 	backend := fs.String(flagBackend, "", "Scope to a single backend (default: all)")
 	if !c.parse(fs, args) {
 		return nil, false
 	}
+	if fs.NArg() != 0 {
+		fmt.Fprintf(c.stderr, "%s: use -backend NAME to select a backend\n", name)
+		return nil, false
+	}
+
 	q := url.Values{}
 	setIf(q, adminapi.ParamBackend, *backend)
 	return q, true

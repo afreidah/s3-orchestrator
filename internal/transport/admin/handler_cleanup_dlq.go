@@ -84,6 +84,31 @@ func (h *Handler) handleCleanupDLQRequeue(w http.ResponseWriter, r *http.Request
 	})
 }
 
+// handleCleanupQueueRetry makes unclaimed cleanup rows due
+// immediately, optionally scoped to one backend.
+func (h *Handler) handleCleanupQueueRetry(
+	w http.ResponseWriter, r *http.Request,
+) {
+	backend := r.URL.Query().Get(adminapi.ParamBackend)
+
+	n, err := h.d.Cleanup.RetryCleanupQueue(r.Context(), backend)
+	if err != nil {
+		httputil.InternalError(r.Context(), h.log, w,
+			"failed to retry cleanup queue", err)
+		return
+	}
+
+	audit.Log(r.Context(), "cleanup_queue.retry",
+		slog.String("backend", backend),
+		slog.Int64("retried", n))
+
+	httputil.WriteJSON(w, http.StatusOK,
+		adminapi.CleanupQueueRetryResponse{
+			Backend: backend,
+			Retried: n,
+		})
+}
+
 // cleanupDLQItems maps the store rows onto the shared wire type.
 func cleanupDLQItems(items []core.CleanupDLQItem) []adminapi.CleanupDLQItem {
 	out := make([]adminapi.CleanupDLQItem, 0, len(items))

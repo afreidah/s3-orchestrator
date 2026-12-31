@@ -554,6 +554,21 @@ func (mr *MockCoordinatorStoresMockRecorder) RetryCleanupItem(ctx, item, backoff
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RetryCleanupItem", reflect.TypeOf((*MockCoordinatorStores)(nil).RetryCleanupItem), ctx, item, backoff, lastError)
 }
 
+// RetryCleanupQueue mocks base method.
+func (m *MockCoordinatorStores) RetryCleanupQueue(ctx context.Context, backend string) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RetryCleanupQueue", ctx, backend)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RetryCleanupQueue indicates an expected call of RetryCleanupQueue.
+func (mr *MockCoordinatorStoresMockRecorder) RetryCleanupQueue(ctx, backend any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RetryCleanupQueue", reflect.TypeOf((*MockCoordinatorStores)(nil).RetryCleanupQueue), ctx, backend)
+}
+
 // SweepStaleCleanupQueueRows mocks base method.
 func (m *MockCoordinatorStores) SweepStaleCleanupQueueRows(ctx context.Context, storageKey, backend string) (int64, error) {
 	m.ctrl.T.Helper()

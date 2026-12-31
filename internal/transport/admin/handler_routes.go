@@ -296,6 +296,20 @@ func (h *Handler) routes() []route {
 			Kind: core.ResourceBackend, Perm: core.PermAdminMaintain, Resource: adminapi.ParamBackend,
 		},
 		{
+			Method: http.MethodPost, Pattern: adminapi.PathCleanupQueueRetry, Handler: h.handleCleanupQueueRetry,
+			Summary:  "Make queued cleanups due for immediate retry",
+			Response: adminapi.CleanupQueueRetryResponse{},
+			Params: []param{
+				{
+					Name:        adminapi.ParamBackend,
+					In:          inQuery,
+					Type:        typeString,
+					Description: "Restrict the retry to one backend",
+				},
+			},
+			Kind: core.ResourceBackend, Perm: core.PermAdminMaintain, Resource: adminapi.ParamBackend,
+		},
+		{
 			Method: http.MethodPost, Pattern: adminapi.PathUsageFlush, Handler: h.handleUsageFlush,
 			Summary:  "Force a flush of usage counters to the database",
 			Response: adminapi.UsageFlushResponse{},

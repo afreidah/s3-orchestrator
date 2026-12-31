@@ -196,6 +196,14 @@ s3-orchestrator admin cleanup-queue
 # If the queue is backed up, check the logs for persistent errors.
 ```
 
+Once the backend recovers, make its unclaimed rows due on the next worker pass without waiting for the backoff to expire:
+
+```bash
+s3-orchestrator admin cleanup-queue retry [-backend NAME]
+```
+
+Omitting `-backend` targets all backends. The command reports how many rows it updated. It preserves attempt counts and leaves active claims and dead-lettered rows alone.
+
 Items that exhaust all 10 retry attempts are graduated to the `cleanup_dlq` table by the worker (single transaction: read the queue row, insert into `cleanup_dlq`, delete the queue row). The bytes are still on disk, so the DLQ row keeps them counted as orphan bytes, and the write path accounts for the unreleased space until an operator confirms the object is gone and writes off the row.
 
 Monitor `s3o_cleanup_dlq_depth` (gauge) and `s3o_cleanup_dlq_enqueued_total{backend}` (counter): a non-zero depth means at least one unrecoverable orphan needs operator action; a single backend dominating the counter rate means that backend's delete path is broken and should be investigated.

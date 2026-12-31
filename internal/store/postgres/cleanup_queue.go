@@ -232,3 +232,13 @@ func (s *Store) RequeueCleanupDLQ(ctx context.Context, backend string) (int64, e
 	}
 	return n, nil
 }
+
+// RetryCleanupQueue makes unclaimed cleanup rows due immediately
+// without resetting their attempt counts.
+func (s *Store) RetryCleanupQueue(ctx context.Context, backend string) (int64, error) {
+	n, err := s.queries.RetryCleanupQueue(ctx, backend)
+	if err != nil {
+		return 0, fmt.Errorf("retry cleanup queue: %w", err)
+	}
+	return n, nil
+}
