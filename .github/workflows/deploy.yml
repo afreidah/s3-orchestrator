@@ -1,0 +1,198 @@
+# -------------------------------------------------------------------------------
+# Deploy Workflow - GitHub Actions
+#
+# Author: Alex Freidah
+#
+# Deploys every push to main to munchbox: munchbox's docker-make job builds and
+# pushes the images in a Firecracker microVM, then the edge worker bundle and
+# Grafana dashboard are published, the version recorded in Consul, and every
+# munchbox Nomad job that runs s3-orchestrator rolled out at once. The .deb is
+# built alongside and published to apt. Images are tagged from .version, so a
+# merge without a bump republishes that tag.
+#
+# The steps that reach the Vagabond API, Consul, Nomad or apt run on the
+# vagabond-lan runner, the homelab github-runner, because those are reachable
+# only on the LAN. That runner has no Docker and fits a 2 GB slot, so the
+# Vagabond CLI is built from vagabond's main branch and the .deb is built on a
+# vagabond-large runner. The homelab pool has one build slot and Vagabond does
+# not queue, so a dispatch refused for room is tried again every 30s for up to
+# 30 minutes. munchbox's github-secrets leaf syncs the workflow's secrets from
+# Vault.
+# -------------------------------------------------------------------------------
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: [self-hosted, vagabond-lan]
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v6
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: deploy/cloudflare-worker/package-lock.json
+
+      # A source checkout rather than go install, which refuses a module whose
+      # go.mod carries replace directives.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          repository: afreidah/vagabond
+          path: vagabond
+          persist-credentials: false
+
+      - name: Build and push the images
+        env:
+          VAGABOND_ADDR: https://vagabond.service.consul:4747
+          VAGABOND_TOKEN: ${{ secrets.VAGABOND_TOKEN }}
+          VAGABOND_CA_PEM: ${{ secrets.VAGABOND_CA_PEM }}
+        run: |
+          set -euo pipefail
+
+          cli="$RUNNER_TEMP/vagabond"
+          (cd vagabond && go build -o "$cli" ./cmd/vagabond)
+          export VAGABOND_TLS_CA="$RUNNER_TEMP/vagabond-ca.pem"
+          printf '%s\n' "$VAGABOND_CA_PEM" > "$VAGABOND_TLS_CA"
+
+          deadline=$(( $(date +%s) + 1800 ))
+          while :; do
+            rc=0
+            "$cli" job dispatch \
+              -meta repo=afreidah/s3-orchestrator \
+              -meta commit="$GITHUB_SHA" \
+              -meta targets="push web-push" \
+              docker-make 2>&1 | tee "$RUNNER_TEMP/dispatch.log" || rc=$?
+            full=$(grep -c -e resources-exceeded -e 'has room' "$RUNNER_TEMP/dispatch.log" || true)
+            if [ "$rc" -ne 2 ] || [ "$full" = 0 ] || [ "$(date +%s)" -ge "$deadline" ]; then
+              exit "$rc"
+            fi
+            echo "The homelab pool has no room; trying again in 30s."
+            sleep 30
+          done
+
+      - name: Publish the edge worker and Grafana dashboard
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: make artifacts-publish
+
+      # Written only once the images and artifacts exist under that version,
+      # because the deployment reads its version from this key.
+      - name: Record the released version
+        env:
+          CONSUL_HTTP_TOKEN: ${{ secrets.CONSUL_HTTP_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          version=$(cat .version)
+          consul kv put deploy/versions/s3-orchestrator "$version"
+          got=$(consul kv get deploy/versions/s3-orchestrator)
+          [ "$got" = "$version" ] || {
+            echo "::error::readback mismatch: stored $got, expected $version"
+            exit 1
+          }
+          echo "recorded ${got}"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          repository: afreidah/munchbox
+          path: munchbox
+          persist-credentials: false
+
+      - name: Deploy the released version
+        working-directory: munchbox/nomad
+        env:
+          CONSUL_HTTP_TOKEN: ${{ secrets.CONSUL_HTTP_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # The jobs declaring the version recorded above, by the name make run takes
+          jobs=$(grep -rlE '^variable "s3_orchestrator_version"' jobs \
+            --include='*.nomad.hcl' --exclude-dir=deprecated \
+            | sed 's|.*/||; s|\.nomad\.hcl$||' | sort -u || true)
+          if [ -z "$jobs" ]; then
+            echo "::error::no munchbox job declares an s3_orchestrator_version variable"
+            exit 1
+          fi
+
+          # Every rollout at once; make run reads the version from Consul and waits
+          declare -A pid
+          for job in $jobs; do
+            make run JOB="$job" > "$RUNNER_TEMP/deploy-$job.log" 2>&1 &
+            pid[$job]=$!
+          done
+
+          # Each job's output in its own group, and a failed rollout fails the step
+          rc=0
+          for job in $jobs; do
+            ok=yes
+            wait "${pid[$job]}" || ok=no
+            echo "::group::$job"
+            cat "$RUNNER_TEMP/deploy-$job.log"
+            echo "::endgroup::"
+            [ "$ok" = yes ] || { echo "::error::$job did not deploy"; rc=1; }
+          done
+          exit "$rc"
+
+  deb:
+    runs-on: [self-hosted, vagabond-large]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v6
+        with:
+          go-version-file: go.mod
+
+      - name: Install goreleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
+        with:
+          version: "~> v2"
+          install-only: true
+
+      - name: Build the Debian packages
+        run: make deb
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: debs
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 1
+
+  # The apt repository is reachable only from the cluster, so the package is
+  # published from the LAN runner, versioned from .version like the images.
+  publish-deb:
+    needs: [deb]
+    runs-on: [self-hosted, vagabond-lan]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: debs
+          path: dist
+
+      - name: Publish the Debian packages
+        env:
+          APTLY_PASS: ${{ secrets.APTLY_PASS }}
+        run: make publish-deb
