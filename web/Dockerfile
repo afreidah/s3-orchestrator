@@ -36,9 +36,10 @@ RUN mkdir -p /godoc && \
 
 FROM --platform=$BUILDPLATFORM hugomods/hugo:go-git-0.157.0 AS build
 WORKDIR /src/web
-# The image pins GOTOOLCHAIN=local to its own Go; auto fetches the version
-# web/go.mod names, which Hugo's module download of the theme runs under.
-ENV GOTOOLCHAIN=auto
+# Hugo's module download of the theme runs under the Go web/go.mod names, newer
+# than the image's own; the godoc stage's static toolchain goes first on PATH.
+COPY --from=godoc /usr/local/go /opt/go
+ENV PATH=/opt/go/bin:$PATH
 COPY web/ /src/web/
 COPY docs/ /src/docs/
 COPY README.md /src/README.md
