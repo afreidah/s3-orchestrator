@@ -178,20 +178,6 @@ func (mr *MockOpsMockRecorder) Head(ctx, name, be, key any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Head", reflect.TypeOf((*MockOps)(nil).Head), ctx, name, be, key)
 }
 
-// Quota mocks base method.
-func (m *MockOps) Quota() *counter.QuotaTracker {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Quota")
-	ret0, _ := ret[0].(*counter.QuotaTracker)
-	return ret0
-}
-
-// Quota indicates an expected call of Quota.
-func (mr *MockOpsMockRecorder) Quota() *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Quota", reflect.TypeOf((*MockOps)(nil).Quota))
-}
-
 // RefusedFor mocks base method.
 func (m *MockOps) RefusedFor(name string, required core.BackendCalls) time.Duration {
 	m.ctrl.T.Helper()
@@ -372,18 +358,18 @@ func (mr *MockPlacementMockRecorder) Place(ctx, p any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Place", reflect.TypeOf((*MockPlacement)(nil).Place), ctx, p)
 }
 
-// RankReplicaTargets mocks base method.
-func (m *MockPlacement) RankReplicaTargets(size int64, exclusion map[string]bool) []string {
+// RankCopyTargets mocks base method.
+func (m *MockPlacement) RankCopyTargets(size int64, exclusion map[string]bool) []string {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RankReplicaTargets", size, exclusion)
+	ret := m.ctrl.Call(m, "RankCopyTargets", size, exclusion)
 	ret0, _ := ret[0].([]string)
 	return ret0
 }
 
-// RankReplicaTargets indicates an expected call of RankReplicaTargets.
-func (mr *MockPlacementMockRecorder) RankReplicaTargets(size, exclusion any) *gomock.Call {
+// RankCopyTargets indicates an expected call of RankCopyTargets.
+func (mr *MockPlacementMockRecorder) RankCopyTargets(size, exclusion any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RankReplicaTargets", reflect.TypeOf((*MockPlacement)(nil).RankReplicaTargets), size, exclusion)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RankCopyTargets", reflect.TypeOf((*MockPlacement)(nil).RankCopyTargets), size, exclusion)
 }
 
 // Settle mocks base method.

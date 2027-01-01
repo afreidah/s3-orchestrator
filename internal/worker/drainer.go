@@ -19,7 +19,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"slices"
 
 	"github.com/afreidah/s3-orchestrator/internal/observe/audit"
 	"github.com/afreidah/s3-orchestrator/internal/observe/cycle"
@@ -328,45 +327,38 @@ func (dr *Drainer) dropDrainedCopy(ctx context.Context, srcName string, obj *cor
 
 // moveOff copies an object the draining backend holds the only copy of to
 // another backend, moves its row there, and deletes the source bytes, all
-// through the coordinator's MoveObject.
+// through the coordinator's MoveObject. Destinations are tried in the order a
+// client write of the object would try them, and one that declines passes the
+// move to the next.
 func (dr *Drainer) moveOff(ctx context.Context, srcName string, obj *core.ObjectLocation) batch.ItemResult {
-	destName, ok := dr.pickDestination(ctx, srcName, obj)
-	if !ok {
+	targets := dr.d.Placement.RankCopyTargets(obj.SizeBytes, map[string]bool{srcName: true})
+	if len(targets) == 0 {
+		dr.log.WarnContext(ctx, "no destination backend available",
+			"key", obj.ObjectKey, "size_bytes", obj.SizeBytes)
 		return batch.Failed()
 	}
-	movedSize, err := dr.d.Placement.MoveObject(ctx, &writepath.MoveRequest{
-		Source:   obj,
-		DestName: destName,
-		Profile:  writepath.DrainMove,
-	})
-	switch {
-	case err == nil:
-		audit.Log(ctx, "storage.DrainMove",
-			slog.String("key", obj.ObjectKey),
-			slog.String("src_backend", srcName),
-			slog.String("dst_backend", destName),
-			slog.Int64("size", movedSize),
-		)
-	case !core.PlacementDeclined(err):
-		dr.log.WarnContext(ctx, "drain move failed",
-			"key", obj.ObjectKey, "src_backend", srcName, "dst_backend", destName, "error", err)
-	}
-	return moveResult(err)
-}
-
-// pickDestination chooses the emptiest write target other than the source with
-// room for the object. It reads the same in-memory view a client write is
-// ranked against, so a drain and a write do not disagree about where there is
-// room or which backends may take new bytes.
-func (dr *Drainer) pickDestination(ctx context.Context, srcName string, obj *core.ObjectLocation) (string, bool) {
-	candidates := slices.DeleteFunc(dr.d.Ops.WriteTargets(), func(name string) bool { return name == srcName })
-	quota := dr.d.Ops.Quota()
-	for _, name := range quota.RankByUtilization(candidates) {
-		if quota.Available(name) >= obj.SizeBytes {
-			return name, true
+	for _, destName := range targets {
+		movedSize, err := dr.d.Placement.MoveObject(ctx, &writepath.MoveRequest{
+			Source:   obj,
+			DestName: destName,
+			Profile:  writepath.DrainMove,
+		})
+		switch {
+		case errors.Is(err, core.ErrTargetRefused):
+			continue
+		case err == nil:
+			audit.Log(ctx, "storage.DrainMove",
+				slog.String("key", obj.ObjectKey),
+				slog.String("src_backend", srcName),
+				slog.String("dst_backend", destName),
+				slog.Int64("size", movedSize),
+			)
+		case !core.PlacementDeclined(err):
+			dr.log.WarnContext(ctx, "drain move failed",
+				"key", obj.ObjectKey, "src_backend", srcName, "dst_backend", destName, "error", err)
 		}
+		return moveResult(err)
 	}
-	dr.log.WarnContext(ctx, "no destination backend available",
-		"key", obj.ObjectKey, "size_bytes", obj.SizeBytes)
-	return "", false
+	// Every destination declined, which is a skip like a single decline.
+	return moveResult(core.ErrTargetRefused)
 }

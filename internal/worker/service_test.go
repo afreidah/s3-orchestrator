@@ -35,7 +35,7 @@ import (
 func TestServices_NamedForWorkloadOnTheConfiguredInterval(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops, pl, store := newMockOps(ctrl), NewMockPlacement(ctrl), &mockMetadataStore{}
+	ops, pl, store := NewMockOps(ctrl), NewMockPlacement(ctrl), &mockMetadataStore{}
 	rb := NewRebalancer(RebalancerDeps{Fleet: fleetOf(ops, pl), Store: store,
 		Config: syncutil.Fixed(&config.RebalanceConfig{Interval: 2 * time.Hour})})
 	rep := newTestReplicator(fleetOf(ops, pl), store)

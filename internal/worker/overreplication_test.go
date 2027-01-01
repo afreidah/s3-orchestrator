@@ -33,7 +33,7 @@ import (
 func TestScoreCopy_DrainingBackend(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -51,7 +51,7 @@ func TestScoreCopy_DrainingBackend(t *testing.T) {
 func TestScoreCopy_HealthyBackend(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -93,7 +93,7 @@ func TestScoreCopy_RefusedCalls(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			ctrl := gomock.NewController(t)
-			ops := newMockOps(ctrl)
+			ops := NewMockOps(ctrl)
 			inner := backendtest.NewInMemory()
 			cb := backend.NewCircuitBreakerBackend(inner, "b1", config.BackendCircuitBreakerConfig{FailureThreshold: 1, OpenTimeout: time.Hour})
 			tc.refuse(inner, cb)
@@ -113,7 +113,7 @@ func TestScoreCopy_RefusedCalls(t *testing.T) {
 func TestScoreCopy_UnknownBackend(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -132,7 +132,7 @@ func TestScoreCopy_UnknownBackend(t *testing.T) {
 func TestCleanObject_RemovesLowestScored(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	// The cleanup is enqueued at the size and path the removal transaction
 	// reported, not at the caller's scan values, so the stub has to report them.
@@ -173,7 +173,7 @@ func TestCleanObject_RemovesLowestScored(t *testing.T) {
 func TestCleanObject_DoesNotDoubleCountAPICalls(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	// The cleanup is enqueued at the size and path the removal transaction
 	// reported, not at the caller's scan values, so the stub has to report them.
@@ -211,7 +211,7 @@ func TestCleanObject_DoesNotDoubleCountAPICalls(t *testing.T) {
 func TestCleanObject_SkipsBackendDeleteOnRaceNoOp(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{removeExcessNoOp: true}
 	dropThroughStore(pl, ms.DeleteObjectLocation)
@@ -241,7 +241,7 @@ func TestCleanObject_SkipsBackendDeleteOnRaceNoOp(t *testing.T) {
 func TestClean_FactorOne_Noop(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	c := NewOverReplicationCleaner(OverReplicationCleanerDeps{Fleet: fleetOf(newMockOps(ctrl), NewMockPlacement(ctrl)), Store: &mockMetadataStore{}, Queue: NewReplicationQueue(&mockMetadataStore{}), Config: defaultReplication})
+	c := NewOverReplicationCleaner(OverReplicationCleanerDeps{Fleet: fleetOf(NewMockOps(ctrl), NewMockPlacement(ctrl)), Store: &mockMetadataStore{}, Queue: NewReplicationQueue(&mockMetadataStore{}), Config: defaultReplication})
 
 	sum, err := c.Clean(context.Background(), config.ReplicationConfig{Factor: 1}, nil)
 	if err != nil {
@@ -259,7 +259,7 @@ func TestClean_FactorOne_Noop(t *testing.T) {
 // cycle finished last.
 func TestClean_NothingOverReplicated(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 	ops.EXPECT().Backends().Return(map[string]backend.ObjectBackend{}).AnyTimes()
@@ -284,7 +284,7 @@ func TestClean_NothingOverReplicated(t *testing.T) {
 func TestCleanObject_SkipsVictimHoldingOnlyKey(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{removeExcessErr: core.ErrCopyHoldsOnlyDEK}
 	dropThroughStore(pl, ms.DeleteObjectLocation)

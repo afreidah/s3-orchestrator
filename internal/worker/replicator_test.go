@@ -83,7 +83,7 @@ func TestReplicationOutcome_FailedCountsAllFailureKinds(t *testing.T) {
 func TestCopyToReplica_Success(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -135,7 +135,7 @@ func newOpenBreakerBackend(t *testing.T, ctrl *gomock.Controller, name string) *
 func TestCopyToReplica_SkipsOpenBreakerSource(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -171,7 +171,7 @@ func TestCopyToReplica_SkipsOpenBreakerSource(t *testing.T) {
 func TestCopyToReplica_FallsBackWhenAllSourcesUnhealthy(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -200,7 +200,7 @@ func TestCopyToReplica_FallsBackWhenAllSourcesUnhealthy(t *testing.T) {
 func TestCopyToReplica_404CleansUpStaleMetadata(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -236,7 +236,7 @@ func TestPruneStaleSource_KeepsTheRowOnFailure(t *testing.T) {
 			t.Parallel()
 			ctrl := gomock.NewController(t)
 			ms := &mockMetadataStore{deleteLocationErr: delErr}
-			r := newTestReplicator(fleetOf(newMockOps(ctrl), NewMockPlacement(ctrl)), ms)
+			r := newTestReplicator(fleetOf(NewMockOps(ctrl), NewMockPlacement(ctrl)), ms)
 
 			r.pruneStaleSource(context.Background(), &core.ObjectLocation{ObjectKey: "key1", BackendName: "b1"})
 			if ms.staleDeleted != 0 {
@@ -250,7 +250,7 @@ func TestPruneStaleSource_KeepsTheRowOnFailure(t *testing.T) {
 func TestCopyToReplica_AllSourcesFail(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -276,7 +276,7 @@ func TestCopyToReplica_AllSourcesFail(t *testing.T) {
 func TestCopyToReplica_WriteErrorShortCircuits(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -313,7 +313,7 @@ func TestCopyToReplica_WriteErrorShortCircuits(t *testing.T) {
 func TestCopyToReplica_UntypedErrorRetriesNextSource(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -356,12 +356,12 @@ func TestCopyToReplica_UntypedErrorRetriesNextSource(t *testing.T) {
 func declinedClaimReplicator(t *testing.T, claimErr error) *Replicator {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	expectFleet(ops, map[string]backend.ObjectBackend{"b1": backendtest.NewMockObjectBackend(ctrl)})
 	gomock.InOrder(
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).Return([]string{"b2"}),
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).Return([]string{"b2"}),
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).
 			DoAndReturn(func(_ int64, excl map[string]bool) []string {
 				if !excl["b2"] {
 					t.Error("must exclude b2 after its claim was declined")
@@ -408,7 +408,7 @@ func TestReplicateObject_ClaimErrorCountsARecordError(t *testing.T) {
 func TestReplicate_FactorOne_Noop(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	r := newTestReplicator(fleetOf(newMockOps(ctrl), NewMockPlacement(ctrl)), &mockMetadataStore{})
+	r := newTestReplicator(fleetOf(NewMockOps(ctrl), NewMockPlacement(ctrl)), &mockMetadataStore{})
 
 	sum, err := r.Replicate(context.Background(), config.ReplicationConfig{Factor: 1}, nil)
 	if err != nil {
@@ -438,7 +438,7 @@ func TestReplicator_FactorsCarryTheDeploymentAndEachBucket(t *testing.T) {
 		ms := &mockMetadataStore{}
 		ms.UseReplicationFactors(func() core.ReplicationFactors { return core.ReplicationFactors{Buckets: tc.buckets} })
 		r := NewReplicator(&ReplicatorDeps{
-			Fleet: fleetOf(newMockOps(ctrl), NewMockPlacement(ctrl)), Store: ms, Queue: NewReplicationQueue(ms),
+			Fleet: fleetOf(NewMockOps(ctrl), NewMockPlacement(ctrl)), Store: ms, Queue: NewReplicationQueue(ms),
 			Config: syncutil.Fixed(&config.ReplicationConfig{Factor: tc.deployment}), Integrity: defaultIntegrity,
 		})
 		got := r.Factors()
@@ -458,7 +458,7 @@ func TestReplicator_FactorsCarryTheDeploymentAndEachBucket(t *testing.T) {
 // finished last.
 func TestReplicate_NothingUnderReplicated(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -480,7 +480,7 @@ func TestReplicate_NothingUnderReplicated(t *testing.T) {
 func TestReplicateObject_Success(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 
 	srcBe := backendtest.NewMockObjectBackend(ctrl)
@@ -489,7 +489,7 @@ func TestReplicateObject_Success(t *testing.T) {
 	ms := &mockMetadataStore{placeCopySize: 50}
 	placeThroughStore(pl, ms)
 
-	pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).Return([]string{"b2"})
+	pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).Return([]string{"b2"})
 	expectFleet(ops, map[string]backend.ObjectBackend{"b1": srcBe, "b2": dstBe})
 	ops.EXPECT().StreamCopy(gomock.Any(), copyReq{src: srcBe, dst: dstBe, srcKey: "key1!on-b1"}).Return("", nil)
 
@@ -527,7 +527,7 @@ func TestReplicateObject_Success(t *testing.T) {
 func TestReplicateObject_WriteFailureExcludesTarget(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 
 	srcBe := backendtest.NewMockObjectBackend(ctrl)
@@ -544,21 +544,21 @@ func TestReplicateObject_WriteFailureExcludesTarget(t *testing.T) {
 	// First call selects "fail", second (with "fail" excluded) selects "ok",
 	// third finds no remaining targets and returns "" to end the loop.
 	gomock.InOrder(
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).
 			DoAndReturn(func(_ int64, excl map[string]bool) []string {
 				if excl["fail"] {
 					t.Fatal("first call should not exclude 'fail'")
 				}
 				return []string{"fail"}
 			}),
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).
 			DoAndReturn(func(_ int64, excl map[string]bool) []string {
 				if !excl["fail"] {
 					t.Fatal("second call must exclude 'fail' after write failure")
 				}
 				return []string{"ok"}
 			}),
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).
 			Return(nil),
 	)
 
@@ -594,7 +594,7 @@ func TestReplicateObject_WriteFailureExcludesTarget(t *testing.T) {
 func TestReplicateObject_PlaceCopyErrorExcludesTarget(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 
 	srcBe := backendtest.NewMockObjectBackend(ctrl)
@@ -608,9 +608,9 @@ func TestReplicateObject_PlaceCopyErrorExcludesTarget(t *testing.T) {
 	})
 
 	gomock.InOrder(
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).Return([]string{"fail"}),
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).Return([]string{"fail"}),
 		// After a PlaceCopy error, "fail" is excluded; no targets left.
-		pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).
+		pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).
 			DoAndReturn(func(_ int64, excl map[string]bool) []string {
 				if !excl["fail"] {
 					t.Fatal("must exclude 'fail' after a PlaceCopy error")
@@ -645,7 +645,7 @@ func TestReplicateObject_DeclinedPlacementExcludesTarget(t *testing.T) {
 		t.Run(declined.Error(), func(t *testing.T) {
 			t.Parallel()
 			ctrl := gomock.NewController(t)
-			ops := newMockOps(ctrl)
+			ops := NewMockOps(ctrl)
 			pl := NewMockPlacement(ctrl)
 
 			srcBe := backendtest.NewMockObjectBackend(ctrl)
@@ -658,8 +658,8 @@ func TestReplicateObject_DeclinedPlacementExcludesTarget(t *testing.T) {
 			})
 
 			gomock.InOrder(
-				pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).Return([]string{"stale"}),
-				pl.EXPECT().RankReplicaTargets(int64(50), gomock.Any()).
+				pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).Return([]string{"stale"}),
+				pl.EXPECT().RankCopyTargets(int64(50), gomock.Any()).
 					DoAndReturn(func(_ int64, excl map[string]bool) []string {
 						if !excl["stale"] {
 							t.Error("must exclude 'stale' after a declined placement")

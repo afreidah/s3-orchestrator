@@ -528,12 +528,13 @@ func (w *Coordinator) ClaimUploadTarget(ctx context.Context, span trace.Span, op
 	})
 }
 
-// RankReplicaTargets orders the destinations a replication copy may go to,
-// emptiest first under the same routing strategy a normal write uses, excluding
-// backends that already hold a copy. An empty result means nothing is
-// eligible. Room is decided by the conditional insert that records the copy,
-// so a caller walks this list until one accepts.
-func (w *Coordinator) RankReplicaTargets(size int64, exclusion map[string]bool) []string {
+// RankCopyTargets orders the destinations a new copy of an object may go to,
+// a replica or a drained object, under the same eligibility and routing
+// strategy a client write uses, excluding backends that already hold a copy.
+// An empty result means nothing is eligible. Room is decided by the
+// conditional insert that records the copy, so a caller walks this list until
+// one accepts.
+func (w *Coordinator) RankCopyTargets(size int64, exclusion map[string]bool) []string {
 	eligible := w.core.EligibleForWrite(s3op.PutObject, 0, size)
 	filtered := slices.DeleteFunc(slices.Clone(eligible), func(name string) bool {
 		return exclusion[name]

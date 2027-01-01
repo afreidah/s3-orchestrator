@@ -35,7 +35,7 @@ import (
 func TestProcessCleanupQueue_DeleteSuccess(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	st := core.CleanupItem{ID: 1, BackendName: "b1", ObjectKey: "orphan.txt", SizeBytes: 100}
 	ms := &mockMetadataStore{pendingCleanups: []core.CleanupItem{st}}
@@ -62,7 +62,7 @@ func TestProcessCleanupQueue_DeleteSuccess(t *testing.T) {
 func TestProcessCleanupQueue_DeleteFails_Retries(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	st := core.CleanupItem{ID: 2, BackendName: "b1", ObjectKey: "stuck.txt", Attempts: 3}
 	ms := &mockMetadataStore{pendingCleanups: []core.CleanupItem{st}}
@@ -89,7 +89,7 @@ func TestProcessCleanupQueue_DeleteFails_Retries(t *testing.T) {
 func TestProcessCleanupQueue_DeleteReturns404_IdempotentSuccess(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	// Attempts=9 puts us at the retry ceiling. Without the 404 special
 	// case this row would graduate straight to DLQ; with it the row must
@@ -159,7 +159,7 @@ func freshRows(total int) func(limit int) []core.CleanupItem {
 // when deleteErr is set.
 func passingOps(t *testing.T, deleteErr error) *MockOps {
 	t.Helper()
-	ops := newMockOps(gomock.NewController(t))
+	ops := NewMockOps(gomock.NewController(t))
 	ops.EXPECT().AcquireAdmission(gomock.Any()).Return(func() {}, true).AnyTimes()
 	ops.EXPECT().GetBackend("b1").Return(nil, nil).AnyTimes()
 	ops.EXPECT().DeleteMany(gomock.Any(), "b1", gomock.Any(), gomock.Any()).
@@ -225,7 +225,7 @@ func TestProcessCleanupQueue_StopsOnABatchThatSettlesNothing(t *testing.T) {
 func TestProcessCleanupQueue_BatchesRowsPerBackend(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	ms := &mockMetadataStore{pendingCleanups: []core.CleanupItem{
 		{ID: 1, BackendName: "b1", ObjectKey: "a.txt"},
@@ -255,7 +255,7 @@ func TestProcessCleanupQueue_BatchesRowsPerBackend(t *testing.T) {
 func TestProcessCleanupQueue_AdmissionBlocked(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	st := core.CleanupItem{ID: 1, BackendName: "b1", ObjectKey: "orphan.txt"}
 	ms := &mockMetadataStore{pendingCleanups: []core.CleanupItem{st}}
@@ -277,7 +277,7 @@ func TestProcessCleanupQueue_AdmissionBlocked(t *testing.T) {
 func TestProcessCleanupQueue_BackendNotFound(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	st := core.CleanupItem{ID: 1, BackendName: "gone", ObjectKey: "orphan.txt"}
 	ms := &mockMetadataStore{pendingCleanups: []core.CleanupItem{st}}
@@ -301,7 +301,7 @@ func TestProcessCleanupQueue_BackendNotFound(t *testing.T) {
 func TestProcessCleanupQueue_Exhausted_MovesToDLQ(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	// Attempts=9 + 1 increment crosses maxCleanupAttempts (10), so the
 	// worker takes the exhausted branch.
@@ -340,7 +340,7 @@ func TestProcessCleanupQueue_Exhausted_MovesToDLQ(t *testing.T) {
 func TestProcessCleanupQueue_Exhausted_DLQMoveFails(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	st := core.CleanupItem{ID: 7, BackendName: "b1", ObjectKey: "doomed2.txt", Attempts: 9}
 	ms := &mockMetadataStore{
@@ -372,7 +372,7 @@ func TestProcessCleanupQueue_Exhausted_DLQMoveFails(t *testing.T) {
 // stale-claim-recovered counter exactly once for that row's backend.
 func TestProcessCleanupQueue_ReclaimedRow_IncrementsMetric(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 
 	const backend = "metric-backend"
 	st := core.CleanupItem{ID: 99, BackendName: backend, ObjectKey: "k", Reclaimed: true}

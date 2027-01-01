@@ -880,9 +880,9 @@ func TestRecordObjectAndPromoteIntent_FreshKeyAuditsNothing(t *testing.T) {
 	}
 }
 
-// TestRankReplicaTargets_ExcludesExistingCopies asserts a backend that already
-// holds a copy is never proposed as a replica target.
-func TestRankReplicaTargets_ExcludesExistingCopies(t *testing.T) {
+// TestRankCopyTargets_ExcludesExistingCopies asserts a backend that already
+// holds a copy is never proposed as a copy target.
+func TestRankCopyTargets_ExcludesExistingCopies(t *testing.T) {
 	t.Parallel()
 	names := []string{"b1", "b2", "b3"}
 	coord := New(infra.New(&infra.Config{
@@ -892,8 +892,8 @@ func TestRankReplicaTargets_ExcludesExistingCopies(t *testing.T) {
 		Quota:    counter.NewQuotaTracker(),
 	}), NewMockCoordinatorStores(gomock.NewController(t)))
 
-	if got := coord.RankReplicaTargets(50, map[string]bool{"b1": true, "b2": true}); !slices.Equal(got, []string{"b3"}) {
-		t.Errorf("RankReplicaTargets = %v, want [b3]", got)
+	if got := coord.RankCopyTargets(50, map[string]bool{"b1": true, "b2": true}); !slices.Equal(got, []string{"b3"}) {
+		t.Errorf("RankCopyTargets = %v, want [b3]", got)
 	}
 }
 

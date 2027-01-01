@@ -45,7 +45,6 @@ type Ops interface {
 	StreamCopy(ctx context.Context, req *backend.CopyRequest) (string, error)
 	DeleteMany(ctx context.Context, name string, be backend.ObjectBackend, storageKeys []string) map[string]error
 	Usage() *counter.UsageTracker
-	Quota() *counter.QuotaTracker
 	Acct() *accounting.Recorder
 }
 
@@ -86,7 +85,7 @@ func moveResult(err error) batch.ItemResult {
 // *writepath.Coordinator, kept apart from Ops because the runtime deliberately
 // holds no store.
 type Placement interface {
-	RankReplicaTargets(size int64, exclusion map[string]bool) []string
+	RankCopyTargets(size int64, exclusion map[string]bool) []string
 	ClaimCopyTarget(ctx context.Context, p *core.PendingObject, accepts core.BackendFlags) error
 	MoveObject(ctx context.Context, req *writepath.MoveRequest) (int64, error)
 	Place(ctx context.Context, p *core.Placement) (int64, error)
