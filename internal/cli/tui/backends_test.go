@@ -603,25 +603,57 @@ func TestDrain_StartFailureClearsTheWatch(t *testing.T) {
 	}
 }
 
-// TestDrain_CancelOnlyWhileFollowing asserts the cancel key does nothing
-// unless this pane is following a drain on the highlighted backend.
-func TestDrain_CancelOnlyWhileFollowing(t *testing.T) {
+// TestDrain_CancelArmsOnAnyDrain asserts the cancel key arms on the highlighted
+// backend when this pane is following its drain or the status reports a drain
+// on it in any state, and does nothing on a backend with no drain.
+func TestDrain_CancelArmsOnAnyDrain(t *testing.T) {
 	t.Parallel()
-	f := &fakeLister{}
-	m := backendsModel(t, f)
+	for _, tc := range []struct {
+		name      string
+		flags     []string
+		following bool
+		want      bool
+	}{
+		{name: "no drain"},
+		{name: "cordoned only", flags: []string{"cordoned"}},
+		{name: "followed", following: true, want: true},
+		{name: "draining", flags: []string{"draining"}, want: true},
+		{name: "drained", flags: []string{"drained"}, want: true},
+		{name: "drain failed", flags: []string{"cordoned", "drain-failed"}, want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			f := &fakeLister{}
+			m := backendsModel(t, f)
+			m.applyStatus(&adminapi.StatusResponse{Backends: []adminapi.BackendStatus{{Name: "minio-a", Flags: tc.flags}}})
+			if tc.following {
+				m.beginDrainWatch("minio-a")
+			}
 
-	m.handleBackendsKey(key("x"))
-	if m.confirm != nil {
-		t.Fatal("cancel armed with no drain in flight")
+			m.handleBackendsKey(key("x"))
+			if armed := m.confirm != nil; armed != tc.want {
+				t.Fatalf("cancel armed = %v, want %v", armed, tc.want)
+			}
+			if !tc.want {
+				return
+			}
+			if msg := accept(t, m); f.drainCancelled != "minio-a" {
+				t.Errorf("CancelDrain got %q (msg %#v), want minio-a", f.drainCancelled, msg)
+			}
+		})
 	}
+}
 
-	m.backends.drain = drainWatch{backend: "minio-a"}
-	m.handleBackendsKey(key("x"))
-	if m.confirm == nil || !strings.Contains(m.confirm.text, "minio-a") {
-		t.Fatalf("confirm = %+v, want a cancel naming minio-a", m.confirm)
-	}
-	if msg := accept(t, m); f.drainCancelled != "minio-a" {
-		t.Errorf("CancelDrain got %q (msg %#v), want minio-a", f.drainCancelled, msg)
+// TestDrain_CancelElsewhereKeepsTheWatch asserts cancelling one backend's drain
+// leaves the pane following another backend's.
+func TestDrain_CancelElsewhereKeepsTheWatch(t *testing.T) {
+	t.Parallel()
+	m := backendsModel(t, &fakeLister{})
+	m.backends.drain = drainWatch{backend: "minio-b"}
+
+	finish(t, m, m.cancelDrain("minio-a")())
+	if m.backends.drain.backend != "minio-b" {
+		t.Errorf("followed drain = %q, want minio-b", m.backends.drain.backend)
 	}
 }
 
@@ -645,7 +677,7 @@ func TestBackendHotkeys_RunTheMenuEntry(t *testing.T) {
 }
 
 // TestBackendsFooter_OffersCancelWhileDraining asserts the cancel key is only
-// advertised when there is a drain to stop.
+// advertised when the highlighted backend has a drain to stop.
 func TestBackendsFooter_OffersCancelWhileDraining(t *testing.T) {
 	t.Parallel()
 	m := backendsModel(t, &fakeLister{})
@@ -653,9 +685,20 @@ func TestBackendsFooter_OffersCancelWhileDraining(t *testing.T) {
 		t.Error("cancel offered with no drain in flight")
 	}
 
+	m.backends.drain = drainWatch{backend: "minio-b"}
+	if strings.Contains(m.hintFooter(), "cancel drain") {
+		t.Error("cancel offered on a row other than the followed drain")
+	}
+
 	m.backends.drain = drainWatch{backend: "minio-a"}
 	if !strings.Contains(m.hintFooter(), "cancel drain") {
 		t.Error("cancel not offered while a drain is being followed")
+	}
+
+	m.backends.drain = drainWatch{}
+	m.applyStatus(&adminapi.StatusResponse{Backends: []adminapi.BackendStatus{{Name: "minio-a", Flags: []string{"drained"}}}})
+	if !strings.Contains(m.hintFooter(), "cancel drain") {
+		t.Error("cancel not offered on a drained backend")
 	}
 }
 

@@ -109,8 +109,9 @@ func (m *model) loadDrain() tea.Cmd {
 		})
 }
 
-// cancelDrain returns a command that aborts the drain on one backend, ends the
-// pane's watch of it, and refreshes the status snapshot to clear its flag.
+// cancelDrain returns a command that clears the drain on one backend, ends the
+// pane's watch if it was following that drain, and refreshes the status
+// snapshot to clear its flag.
 func (m *model) cancelDrain(backend string) tea.Cmd {
 	client := m.client
 	return runAction("cancel drain "+backend,
@@ -118,7 +119,9 @@ func (m *model) cancelDrain(backend string) tea.Cmd {
 			return client.CancelDrain(ctx, backend)
 		},
 		func(m *model, _ *adminapi.BackendOperationResponse) (string, tea.Cmd) {
-			m.backends.drain = drainWatch{}
+			if m.backends.drain.backend == backend {
+				m.backends.drain = drainWatch{}
+			}
 			return "drain cancelled on " + backend, m.fetch(pollStatus)
 		})
 }
@@ -203,7 +206,7 @@ func (m *model) armBackendAction(key string) (tea.Model, tea.Cmd) {
 	case "Q":
 		return m.runBackendAction(adminapi.PathCleanupDLQRequeue, name)
 	case "x":
-		if m.backends.drain.backend != name {
+		if !m.selectedHasDrain() {
 			return m, nil
 		}
 		return m.startAction(adminAction{
@@ -211,7 +214,7 @@ func (m *model) armBackendAction(key string) (tea.Model, tea.Cmd) {
 			run:  m.cancelDrain(name),
 		})
 	case "C":
-		if m.selectedCordoned() {
+		if m.selectedFlagged(flagCordoned) {
 			return m.startAction(adminAction{
 				text: "Uncordon " + name + "? New copies can land on it again.",
 				run:  m.setCordon(name, false),
@@ -230,14 +233,28 @@ func (m *model) selectedBackend() string {
 	return m.backends.list.selectedKey()
 }
 
-// flagCordoned is the status response's name for the cordon flag.
-const flagCordoned = "cordoned"
+// The status response's names for the backend flags the Backends keys act on.
+const (
+	flagCordoned    = "cordoned"
+	flagDraining    = "draining"
+	flagDrained     = "drained"
+	flagDrainFailed = "drain-failed"
+)
 
-// selectedCordoned reports whether the highlighted backend is cordoned, which
-// decides whether C cordons it or uncordons it.
-func (m *model) selectedCordoned() bool {
+// selectedFlagged reports whether the highlighted backend carries any of the
+// named flags.
+func (m *model) selectedFlagged(names ...string) bool {
 	b, ok := m.backends.list.selected()
-	return ok && slices.Contains(b.Flags, flagCordoned)
+	return ok && slices.ContainsFunc(b.Flags, func(f string) bool { return slices.Contains(names, f) })
+}
+
+// selectedHasDrain reports whether the highlighted backend has a drain x can
+// cancel: the one this pane is following, whose flag the status may not show
+// yet, or a drain the status reports in any state.
+func (m *model) selectedHasDrain() bool {
+	name := m.selectedBackend()
+	return name != "" && (name == m.backends.drain.backend ||
+		m.selectedFlagged(flagDraining, flagDrained, flagDrainFailed))
 }
 
 // -------------------------------------------------------------------------
