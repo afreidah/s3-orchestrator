@@ -92,7 +92,7 @@ type replicaFleet struct {
 func newReplicaFleet(t *testing.T, store *mockMetadataStore, source string, targets ...string) *replicaFleet {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	f := &replicaFleet{ops: newMockOps(ctrl), pl: NewMockPlacement(ctrl), store: store}
+	f := &replicaFleet{ops: NewMockOps(ctrl), pl: NewMockPlacement(ctrl), store: store}
 
 	fleet := map[string]backend.ObjectBackend{source: backendtest.NewMockObjectBackend(ctrl)}
 	for _, name := range targets {
@@ -110,7 +110,7 @@ func newReplicaFleet(t *testing.T, store *mockMetadataStore, source string, targ
 	f.ops.EXPECT().Acct().Return(newTestRecorder()).AnyTimes()
 	placeThroughStore(f.pl, store)
 
-	f.pl.EXPECT().RankReplicaTargets(gomock.Any(), gomock.Any()).
+	f.pl.EXPECT().RankCopyTargets(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(_ int64, exclude map[string]bool) []string {
 			var ranked []string
 			for _, name := range targets {
@@ -237,7 +237,7 @@ func TestReplicate_QueryFailureReportsError(t *testing.T) {
 // gate turned away reports the work it declined rather than a clean pass.
 func TestReplicate_AdmissionBlockedCycleIsNotSuccess(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	expectFleet(ops, map[string]backend.ObjectBackend{
 		"b1": backendtest.NewMockObjectBackend(ctrl),
 	})
@@ -328,7 +328,7 @@ type cleanerFleet struct {
 func newCleanerFleet(t *testing.T, store *mockMetadataStore) *cleanerFleet {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	f := &cleanerFleet{ops: newMockOps(ctrl), pl: NewMockPlacement(ctrl), store: store}
+	f := &cleanerFleet{ops: NewMockOps(ctrl), pl: NewMockPlacement(ctrl), store: store}
 
 	fleet := map[string]backend.ObjectBackend{
 		"b1": backendtest.NewMockObjectBackend(ctrl),
@@ -499,7 +499,7 @@ var spreadConfig = config.RebalanceConfig{Strategy: "spread", BatchSize: 10, Con
 func newRebalanceFleet(t *testing.T, moveErr error) *Rebalancer {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	store := &mockMetadataStore{
 		quotaStats: map[string]core.QuotaStat{
@@ -559,7 +559,7 @@ func TestRebalance_ReportsCycleOutcome(t *testing.T) {
 func TestRebalance_QuotaQueryFailureReportsError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	r := NewRebalancer(RebalancerDeps{
-		Fleet:  fleetOf(newMockOps(ctrl), NewMockPlacement(ctrl)),
+		Fleet:  fleetOf(NewMockOps(ctrl), NewMockPlacement(ctrl)),
 		Store:  &mockMetadataStore{quotaStatsErr: errors.New("ledger unavailable")},
 		Config: defaultRebalance,
 	})

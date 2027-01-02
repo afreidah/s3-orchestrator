@@ -94,7 +94,7 @@ func serveStored(t *testing.T, ops *MockOps, stored []byte) {
 // the ciphertext were the client's bytes.
 func TestHashStored_EncryptedWithoutEncryptor(t *testing.T) {
 	t.Parallel()
-	ops := newMockOps(gomock.NewController(t))
+	ops := NewMockOps(gomock.NewController(t))
 	stored, loc := sealedForHash(t)
 	serveStored(t, ops, stored)
 
@@ -123,7 +123,7 @@ func TestHashStored_FlagMismatchCountsTheSource(t *testing.T) {
 	for i, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			ops := newMockOps(gomock.NewController(t))
+			ops := NewMockOps(gomock.NewController(t))
 			serveStored(t, ops, tc.stored)
 			source := audit.Workload(fmt.Sprintf("storedhash-mismatch-%d", i))
 			counter := telemetry.EncryptionFlagMismatchTotal.WithLabelValues(string(source))

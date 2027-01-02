@@ -244,7 +244,7 @@ func TestReplicator_RebuildQueueAlwaysRebuilds(t *testing.T) {
 func TestCopySetPass_SettlesDoneAndRetriesTheRest(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ops.EXPECT().AcquireAdmission(gomock.Any()).Return(func() {}, true).AnyTimes()
 	ms := &mockMetadataStore{}
 	sets := []copySet{
@@ -269,7 +269,7 @@ func TestCopySetPass_SettlesDoneAndRetriesTheRest(t *testing.T) {
 func TestCopySetPass_FailedReleaseIsItsError(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ops.EXPECT().AcquireAdmission(gomock.Any()).Return(func() {}, true).AnyTimes()
 	ms := &mockMetadataStore{releaseErr: errors.New("db down")}
 	sets := []copySet{{key: "k1", off: 1, queued: &core.QueuedReplication{Key: "k1"}}}

@@ -19,7 +19,6 @@ package counter
 
 import (
 	"cmp"
-	"math"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -109,24 +108,6 @@ func (q *QuotaTracker) Baseline(backend string) (core.QuotaStat, bool) {
 // ROUTING
 // -------------------------------------------------------------------------
 
-// Available reports the bytes a backend looked able to accept as of the last
-// refresh. An unlimited backend reports MaxInt64, and a backend with no
-// baseline reports zero so it drops out of routing.
-func (q *QuotaTracker) Available(backend string) int64 {
-	base, ok := q.Baseline(backend)
-	if !ok {
-		return 0
-	}
-	if base.Unlimited() {
-		return math.MaxInt64
-	}
-	available := base.BytesLimit - base.Occupied() - q.placedOn(backend)
-	if available < 0 {
-		return 0
-	}
-	return available
-}
-
 // Utilization is the fraction of a backend's limit that was spoken for as of
 // the last refresh. An unlimited backend reports zero so it ranks ahead of any
 // bounded one, matching how the routing query ordered them.
@@ -139,10 +120,8 @@ func (q *QuotaTracker) Utilization(backend string) float64 {
 }
 
 // RankByUtilization returns the candidates ordered emptiest first, on a copy so
-// the caller's slice keeps its order. The single ordering every placement
-// decision that spreads load reads from - the write path's spread strategy and
-// drain's choice of where to move a copy - so the two cannot disagree about
-// which backend is emptiest.
+// the caller's slice keeps its order. The write path's spread strategy ranks
+// by it.
 func (q *QuotaTracker) RankByUtilization(candidates []string) []string {
 	ranked := slices.Clone(candidates)
 	slices.SortStableFunc(ranked, func(a, b string) int {

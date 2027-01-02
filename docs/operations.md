@@ -162,7 +162,7 @@ A drain is a record in the metadata database. Starting one writes the record, an
    s3-orchestrator admin drain <backend-name>
    ```
 
-   The drain worker picks the drain up within its 10-second tick. Each pass aborts the backend's open multipart uploads, then moves its objects off 100 at a time, smallest first. An object that also has a copy on another backend loses only its copy on the draining one, unless that copy holds the only usable encryption key, in which case it is kept and the object reported as failed; an object the draining backend holds the only copy of is copied to the least-utilized eligible backend, its database row moved there, and the source bytes deleted.
+   The drain worker picks the drain up within its 10-second tick. Each pass aborts the backend's open multipart uploads, then moves its objects off 100 at a time, smallest first. An object that also has a copy on another backend loses only its copy on the draining one, unless that copy holds the only usable encryption key, in which case it is kept and the object reported as failed; an object the draining backend holds the only copy of is copied to the backend a client write of its size would be given, its database row moved there, and the source bytes deleted.
 
 2. **Monitor progress:**
 

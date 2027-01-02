@@ -40,7 +40,7 @@ import (
 func setupReaper(t *testing.T) (*PendingReaper, *MockOps, *MockPlacement, *backendtest.MockObjectBackend, *mockMetadataStore) {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	be := backendtest.NewMockObjectBackend(ctrl)
 	ms := &mockMetadataStore{}
@@ -72,7 +72,7 @@ func TestNewPendingReaper_DefaultsConcurrency(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	r := NewPendingReaper(PendingReaperDeps{
-		Fleet: fleetOf(newMockOps(ctrl), NewMockPlacement(ctrl)), Store: &mockMetadataStore{},
+		Fleet: fleetOf(NewMockOps(ctrl), NewMockPlacement(ctrl)), Store: &mockMetadataStore{},
 		MinAge: 5 * time.Minute, BatchSize: 50,
 	})
 	if r.d.Concurrency != 4 || r.d.MinAge != 5*time.Minute || r.d.BatchSize != 50 {
@@ -515,7 +515,7 @@ func (f *failingDeleteStore) DiscardPending(context.Context, *core.PendingObject
 func TestDropIntent_DeleteFailureCountedAsFailed(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &failingDeleteStore{
 		mockMetadataStore: &mockMetadataStore{},

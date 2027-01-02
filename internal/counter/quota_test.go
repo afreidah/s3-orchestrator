@@ -15,7 +15,6 @@
 package counter
 
 import (
-	"math"
 	"slices"
 	"testing"
 
@@ -69,60 +68,14 @@ func TestQuotaTracker_SetBaselines_NilClearsRatherThanPanics(t *testing.T) {
 	if _, ok := q.Baseline("b1"); ok {
 		t.Error("baseline survived being cleared")
 	}
-	if got := q.Available("b1"); got != 0 {
-		t.Errorf("available = %d, want 0 against a cleared snapshot", got)
+	if got := q.Utilization("b1"); got != 0 {
+		t.Errorf("utilization = %v, want 0 against a cleared snapshot", got)
 	}
 }
 
 // -------------------------------------------------------------------------
 // ROUTING
 // -------------------------------------------------------------------------
-
-// TestQuotaTracker_Available_ReportsTheSnapshotHeadroom asserts the figure
-// placement ranks on covers everything occupying the backend, not just the
-// bytes stored: orphans awaiting cleanup and writes in flight are room a
-// candidate does not have.
-func TestQuotaTracker_Available_ReportsTheSnapshotHeadroom(t *testing.T) {
-	t.Parallel()
-	q := trackerWith(map[string]core.QuotaStat{
-		"b1": {BackendName: "b1", BytesLimit: 1000, BytesUsed: 400, OrphanBytes: 100, InflightBytes: 50},
-	})
-
-	if got := q.Available("b1"); got != 450 {
-		t.Errorf("available = %d, want 450 (1000 - 400 - 100 - 50)", got)
-	}
-}
-
-// TestQuotaTracker_Available_ClampsAtZeroWhenOverCommitted asserts an
-// over-limit backend reports no room rather than a negative figure that would
-// sort ahead of an empty one.
-func TestQuotaTracker_Available_ClampsAtZeroWhenOverCommitted(t *testing.T) {
-	t.Parallel()
-	q := trackerWith(map[string]core.QuotaStat{
-		"b1": {BackendName: "b1", BytesLimit: 100, BytesUsed: 500},
-	})
-
-	if got := q.Available("b1"); got != 0 {
-		t.Errorf("available = %d, want 0", got)
-	}
-}
-
-// TestQuotaTracker_Available_UnlimitedAndUnknownBackends asserts the two ends
-// of the range: an unlimited backend sorts as the roomiest candidate, and one
-// with no row drops out of routing entirely.
-func TestQuotaTracker_Available_UnlimitedAndUnknownBackends(t *testing.T) {
-	t.Parallel()
-	q := trackerWith(map[string]core.QuotaStat{
-		"unlimited": {BackendName: "unlimited"},
-	})
-
-	if got := q.Available("unlimited"); got != math.MaxInt64 {
-		t.Errorf("available = %d, want MaxInt64", got)
-	}
-	if got := q.Available("unknown"); got != 0 {
-		t.Errorf("available = %d, want 0 for a backend with no row", got)
-	}
-}
 
 // TestQuotaTracker_Utilization_ReportsTheFractionSpokenFor asserts utilization
 // covers everything occupying the backend, and that an unlimited or unknown
@@ -194,8 +147,8 @@ func TestQuotaTracker_SetBaselines_DropsWhatWasPlaced(t *testing.T) {
 		"a": {BackendName: "a", BytesLimit: 1000},
 	})
 	q.NotePlacement("a", 400)
-	if got := q.Available("a"); got != 600 {
-		t.Fatalf("available = %d, want 600 with the placement counted", got)
+	if got := q.Utilization("a"); got != 0.4 {
+		t.Fatalf("utilization = %v, want 0.4 with the placement counted", got)
 	}
 
 	// The reload reports the bytes as stored, so the correction must go.
@@ -203,8 +156,8 @@ func TestQuotaTracker_SetBaselines_DropsWhatWasPlaced(t *testing.T) {
 		"a": {BackendName: "a", BytesLimit: 1000, BytesUsed: 400},
 	})
 
-	if got := q.Available("a"); got != 600 {
-		t.Errorf("available = %d, want 600; the placement was counted on top of the rows", got)
+	if got := q.Utilization("a"); got != 0.4 {
+		t.Errorf("utilization = %v, want 0.4; the placement was counted on top of the rows", got)
 	}
 }
 

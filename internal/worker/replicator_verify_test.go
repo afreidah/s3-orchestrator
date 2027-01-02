@@ -49,7 +49,7 @@ var verifyOnReplicate = syncutil.Fixed(&config.IntegrityConfig{Enabled: true, Ve
 func verifyingReplicator(t *testing.T, cfg *config.IntegrityConfig) (*Replicator, *MockOps, *MockPlacement, *mockMetadataStore) {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 
@@ -213,7 +213,7 @@ func TestVerifyReplica_UnreadableCopyIsKept(t *testing.T) {
 // counter, and the scrubber's own decline path increments the same one.
 func TestVerifyReplica_DeclinedByUsageLimitsKeepsTheCopy(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{}
 
 	tracker := counter.NewUsageTracker(counter.NewLocalCounterBackend([]string{"b1", "b2"}), nil)
@@ -242,7 +242,7 @@ func TestVerifyReplica_DeclinedByUsageLimitsKeepsTheCopy(t *testing.T) {
 func TestVerifyReplica_CompressedCopyIsDecodedFirst(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{}
 	ops.EXPECT().Usage().Return(newTestUsageTracker()).AnyTimes()
 	ops.EXPECT().Acct().Return(newTestRecorder()).AnyTimes()
@@ -273,7 +273,7 @@ func TestVerifyReplica_CompressedCopyIsDecodedFirst(t *testing.T) {
 func TestVerifyReplica_EncryptedCopyIsDecryptedFirst(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{}
 	ops.EXPECT().Usage().Return(newTestUsageTracker()).AnyTimes()
 	ops.EXPECT().Acct().Return(newTestRecorder()).AnyTimes()
@@ -358,7 +358,7 @@ func replicateOneWithVerification(t *testing.T, target string, readBack []byte, 
 		Size: int64(len(readBack)),
 	}, func() {}, nil)
 
-	pl.EXPECT().RankReplicaTargets(gomock.Any(), gomock.Any()).Return([]string{target})
+	pl.EXPECT().RankCopyTargets(gomock.Any(), gomock.Any()).Return([]string{target})
 
 	copies := []core.ObjectLocation{*sourceRow(hash)}
 	out := r.replicateObject(context.Background(), "bucket/key1", copies, 1)
@@ -411,8 +411,8 @@ func TestReplicateObject_MismatchedCopyIsDiscardedNotRecorded(t *testing.T) {
 
 	// Only one target exists, so the retry loop runs out rather than succeeding
 	// elsewhere.
-	pl.EXPECT().RankReplicaTargets(gomock.Any(), gomock.Any()).Return([]string{"b2"})
-	pl.EXPECT().RankReplicaTargets(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+	pl.EXPECT().RankCopyTargets(gomock.Any(), gomock.Any()).Return([]string{"b2"})
+	pl.EXPECT().RankCopyTargets(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
 	// The intent whose bytes failed the check is discarded.
 	pl.EXPECT().Discard(gomock.Any(), intentOn("b2", "bucket/key1"), writepath.ReplicationReasons.Orphan)
 
@@ -447,7 +447,7 @@ func TestReplicateObject_UncheckedCopyIsStillRecorded(t *testing.T) {
 	ops.EXPECT().StreamCopy(gomock.Any(), copyReq{srcKey: "bucket/key1!source"}).
 		Return("", nil)
 	ops.EXPECT().GetBackend("b2").Return(dstBe, nil).AnyTimes()
-	pl.EXPECT().RankReplicaTargets(gomock.Any(), gomock.Any()).Return([]string{"b2"})
+	pl.EXPECT().RankCopyTargets(gomock.Any(), gomock.Any()).Return([]string{"b2"})
 	// No read-back: the source carries no hash, so there is nothing to check.
 	ops.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(0)
 

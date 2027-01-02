@@ -201,8 +201,8 @@ func TestRefreshQuotaBaselines_LoadsTheRows(t *testing.T) {
 	if stats["b1"].BytesUsed != 400 {
 		t.Errorf("returned b1 = %+v, want the row read", stats["b1"])
 	}
-	if got := quota.Available("b1"); got != 600 {
-		t.Errorf("b1 available = %d, want 600", got)
+	if got, ok := quota.Baseline("b1"); !ok || got.BytesUsed != 400 {
+		t.Errorf("b1 baseline = %+v, %v, want the row read", got, ok)
 	}
 	if _, ok := quota.Baseline("b2"); ok {
 		t.Error("b2 has a baseline the store never returned")

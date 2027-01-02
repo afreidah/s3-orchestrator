@@ -52,7 +52,7 @@ func hashString(s string) string {
 func setupScrubber(t *testing.T) (*Scrubber, *MockOps, *MockPlacement, *backendtest.MockObjectBackend, *mockMetadataStore) {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	be := backendtest.NewMockObjectBackend(ctrl)
 	ms := &mockMetadataStore{}
@@ -311,7 +311,7 @@ func TestScrub_AppliesConfiguredFloor(t *testing.T) {
 func TestScrub_FloorIsSharedByBothQueries(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{deferredCandidates: 12}
 
 	ops.EXPECT().BackendOrder().Return([]string{"b1", "b2"}).AnyTimes()
@@ -703,7 +703,7 @@ func limitedUsage(t *testing.T) *counter.UsageTracker {
 func TestScrub_DeclinesBackendsOverTheirUsageLimit(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{deferredCandidates: 12}
 
 	ops.EXPECT().BackendOrder().Return([]string{"b1", "b2"}).AnyTimes()
@@ -730,7 +730,7 @@ func TestScrub_DeclinesBackendsOverTheirUsageLimit(t *testing.T) {
 func reserveScrubber(t *testing.T, spent int64, reserve *float64) (*Scrubber, *counter.UsageTracker, *mockMetadataStore) {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{deferredCandidates: 5}
 	tracker := counter.NewUsageTracker(counter.NewLocalCounterBackend([]string{"b1", "b2"}),
 		map[string]core.UsageLimits{"b1": {EgressByteLimit: 1000}})
@@ -831,7 +831,7 @@ func TestScrub_SelectsEverythingWhenNothingIsOverBudget(t *testing.T) {
 func TestScrub_DeferredCopiesReportSeparately(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{deferredCandidates: 40}
 
 	ops.EXPECT().BackendOrder().Return([]string{"b1", "b2"}).AnyTimes()
@@ -851,7 +851,7 @@ func TestScrub_DeferredCopiesReportSeparately(t *testing.T) {
 func TestScrub_SurvivesADeferredCountFailure(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	ms := &mockMetadataStore{deferredCandidatesErr: errors.New("ledger unavailable")}
 
 	ops.EXPECT().BackendOrder().Return([]string{"b1", "b2"}).AnyTimes()
@@ -981,7 +981,7 @@ func TestScrubKey_AdmitsLikeAClientRead(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			ctrl := gomock.NewController(t)
-			ops := newMockOps(ctrl)
+			ops := NewMockOps(ctrl)
 			be := backendtest.NewMockObjectBackend(ctrl)
 			ms := &mockMetadataStore{allLocations: []core.ObjectLocation{
 				{ObjectKey: "bucket/k", BackendName: "b1", SizeBytes: 11, ContentHash: hashString("hello world")},
@@ -1061,7 +1061,7 @@ func TestScrubKey_LookupFailureIsAnError(t *testing.T) {
 func TestScrub_DeclinesCopyWithoutEgressHeadroom(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	ops := newMockOps(ctrl)
+	ops := NewMockOps(ctrl)
 	pl := NewMockPlacement(ctrl)
 	ms := &mockMetadataStore{}
 

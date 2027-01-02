@@ -252,7 +252,7 @@ func (r *Replicator) replicateObject(ctx context.Context, key string, existingCo
 		remaining := needed - out.Created
 		// Capacity is settled by the conditional insert that records the copy,
 		// so the first-ranked target can still decline.
-		ranked := r.d.Placement.RankReplicaTargets(sizeEstimate, exclusion)
+		ranked := r.d.Placement.RankCopyTargets(sizeEstimate, exclusion)
 		if len(ranked) == 0 {
 			r.log.WarnContext(ctx, "no target backend with space",
 				"key", key, "needed", remaining)

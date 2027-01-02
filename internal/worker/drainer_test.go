@@ -212,37 +212,64 @@ func TestDrainOne_KeepsTheOnlyUsableKey(t *testing.T) {
 }
 
 // TestDrainOne_OnlyCopy_MovesTheObject verifies an object only the draining
-// backend holds is streamed to a path of its own on another backend, and that
-// the drained copy is placed there and removed from the draining backend.
+// backend holds is streamed to a path of its own on the first backend a client
+// write would take, passing over one outside its usage limits or declining the
+// claim, and that the drained copy is placed there and removed from the
+// draining backend.
 func TestDrainOne_OnlyCopy_MovesTheObject(t *testing.T) {
 	t.Parallel()
-	src := backendtest.NewInMemory()
-	src.Objects["key1"] = backendtest.Object{Data: []byte("abcd"), ContentType: "text/plain"}
-	dst := backendtest.NewInMemory()
+	for _, tc := range []struct {
+		name     string
+		limits   map[string]core.UsageLimits
+		declines string
+		want     string
+	}{
+		{name: "to the next backend", want: "b2"},
+		{name: "past one over its usage limits", limits: map[string]core.UsageLimits{"b2": {IngressByteLimit: 1}}, want: "b3"},
+		{name: "past one declining the claim", declines: "b2", want: "b3"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			src := backendtest.NewInMemory()
+			src.Objects["key1"] = backendtest.Object{Data: []byte("abcd"), ContentType: "text/plain"}
+			dsts := map[string]*backendtest.InMemory{"b2": backendtest.NewInMemory(), "b3": backendtest.NewInMemory()}
 
-	store := storetest.NewMockMetadataStore(gomock.NewController(t))
-	var placed core.Placement
-	store.EXPECT().PlaceCopy(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(_ context.Context, p *core.Placement) (int64, []core.CleanupItem, error) {
-			placed = *p
-			return 4, nil, nil
-		}).AnyTimes()
-	storetest.Permissive(store)
+			store := storetest.NewMockMetadataStore(gomock.NewController(t))
+			var placed core.Placement
+			store.EXPECT().PlaceCopy(gomock.Any(), gomock.Any()).
+				DoAndReturn(func(_ context.Context, p *core.Placement) (int64, []core.CleanupItem, error) {
+					placed = *p
+					return 4, nil, nil
+				}).AnyTimes()
+			if tc.declines != "" {
+				store.EXPECT().InsertPendingIfFits(gomock.Any(), intentOn(tc.declines, "key1"), gomock.Any()).Return(false, nil)
+			}
+			storetest.Permissive(store)
 
-	d := newDrainerFor(t, store, map[string]backend.ObjectBackend{"b1": src, "b2": dst}, &fleetOpts{Order: []string{"b1", "b2"}})
-	obj := drainedObject()
-	if d.drainOne(context.Background(), "b1", obj, onlyOnB1).Outcome != batch.ItemSucceeded {
-		t.Fatal("drainOne failed to move the only copy")
+			backends := map[string]backend.ObjectBackend{"b1": src, "b2": dsts["b2"], "b3": dsts["b3"]}
+			d := newDrainerFor(t, store, backends, &fleetOpts{Order: []string{"b1", "b2", "b3"}, UsageLimits: tc.limits})
+			obj := drainedObject()
+			if d.drainOne(context.Background(), "b1", obj, onlyOnB1).Outcome != batch.ItemSucceeded {
+				t.Fatal("drainOne failed to move the only copy")
+			}
+			assertMovedTo(t, &placed, obj, tc.want, dsts[tc.want])
+		})
 	}
-	if placed.Source != obj || placed.Intent == nil || placed.Intent.BackendName != "b2" || !placed.RemoveSource {
-		t.Fatalf("placement = %+v, want the drained copy moved to b2", placed)
+}
+
+// assertMovedTo checks the placement moved the drained copy to want under the
+// drain's reasons, at a fresh path the destination holds.
+func assertMovedTo(t *testing.T, placed *core.Placement, obj *core.ObjectLocation, want string, dst *backendtest.InMemory) {
+	t.Helper()
+	if placed.Source != obj || placed.Intent == nil || placed.Intent.BackendName != want || !placed.RemoveSource {
+		t.Fatalf("placement = %+v, want the drained copy moved to %s", placed, want)
 	}
 	if placed.Reasons != writepath.DrainMove.Reasons {
 		t.Errorf("placement reasons = %+v, want the drain's", placed.Reasons)
 	}
 	path := placed.Intent.StorageKey
 	if path == "" || path == "key1" || !dst.Has(path) {
-		t.Errorf("copy placed at path %q; the destination must hold the bytes at a fresh path", path)
+		t.Errorf("copy placed at path %q; %s must hold the bytes at a fresh path", path, want)
 	}
 }
 
@@ -377,20 +404,15 @@ func TestMovePage_CopyLookupFailureEndsThePage(t *testing.T) {
 }
 
 // TestMoveOff_UsesTheDrainReasons verifies a move off the draining backend
-// goes to the emptiest other backend under the drain's cleanup reasons.
+// goes to the first ranked destination under the drain's cleanup reasons.
 func TestMoveOff_UsesTheDrainReasons(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	src, dest := backendtest.NewMockObjectBackend(ctrl), backendtest.NewMockObjectBackend(ctrl)
 	store := newPermissiveStore(t)
-	_, f := newFleet(t, store, map[string]backend.ObjectBackend{"src": src, "dest": dest}, &fleetOpts{
-		Order: []string{"src", "dest"},
-		QuotaBaselines: map[string]core.QuotaStat{
-			"src":  {BackendName: "src", BytesLimit: 100, BytesUsed: 90},
-			"dest": {BackendName: "dest", BytesLimit: 100},
-		},
-	})
+	_, f := newFleet(t, store, map[string]backend.ObjectBackend{"src": src, "dest": dest}, &fleetOpts{Order: []string{"src", "dest"}})
 	placement := NewMockPlacement(ctrl)
+	placement.EXPECT().RankCopyTargets(int64(50), map[string]bool{"src": true}).Return([]string{"dest"})
 	var got *writepath.MoveRequest
 	placement.EXPECT().MoveObject(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(_ context.Context, req *writepath.MoveRequest) (int64, error) {

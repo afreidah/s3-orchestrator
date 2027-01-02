@@ -110,15 +110,6 @@ func intentOn(backendName, objectKey string) gomock.Matcher {
 // CONSTRUCTOR
 // -------------------------------------------------------------------------
 
-// newMockOps builds an Ops mock that already answers Quota() with a real
-// tracker. Every fixture needs it, because an unanswered call inside a worker
-// pool deadlocks the dispatcher instead of failing the test.
-func newMockOps(ctrl *gomock.Controller) *MockOps {
-	ops := NewMockOps(ctrl)
-	ops.EXPECT().Quota().Return(counter.NewQuotaTracker()).AnyTimes()
-	return ops
-}
-
 // localMetrics stands in for the metrics collector of a single instance with
 // no shared state: a published gauge is applied here.
 type localMetrics struct{}
