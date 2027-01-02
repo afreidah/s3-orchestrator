@@ -538,7 +538,7 @@ export S3O_TUI_THEME="dark,accent:#ff9e64,ok:114"
 | `d` | In Backends, drain the selected backend (asks to confirm) |
 | `C` | In Backends, cordon the selected backend, or uncordon it when it is already cordoned (asks to confirm) |
 | `Q` | In Backends, requeue the selected backend's dead-lettered cleanups (asks to confirm) |
-| `x` | In Backends, cancel the drain the pane is following (asks to confirm) |
+| `x` | In Backends, cancel the selected backend's drain, in any state (asks to confirm) |
 | `D` | In Files, download the selected object to a prompted local path, or everything under the selected directory into a new local directory |
 | `U` | In Files, upload a local file under a prompted key |
 | `X` | In Files, delete the selected object, or everything under the selected directory (asks to confirm) |
@@ -580,7 +580,7 @@ Below the table, the highlighted backend is shown in full, and the detail follow
 
 Four admin actions act on the highlighted row, each behind a confirmation naming that backend so a keystroke on the wrong row cannot start work on it: `d` drains every copy off it, `C` cordons it so no new copies land on it (or uncordons it when it is already cordoned), `R` reconciles metadata against its storage, and `Q` requeues its dead-lettered cleanups. `a` (or `enter`) opens the backend's own action menu: scrub, backfill checksums, reconcile, requeue dead-lettered cleanups, retry queued cleanups, and the encrypt, decrypt, compress and decompress passes scoped to that backend. Backend removal is deliberately not here - it is irreversible with `purge=true` and stays an `admin remove-backend` operation, behind its two-phase confirmation.
 
-A drain runs for as long as it takes, so the TUI follows it: once accepted, a line under the stats reports the objects moved and what remains, refreshed every couple of seconds until the drain finishes or is cancelled. It keeps following while you look at other panes, and the footer reports when the drain finishes or fails, wherever you are. Press `x` to cancel the drain the pane is following; copies already moved stay moved. The key is only offered while a drain is in flight.
+A drain runs for as long as it takes, so the TUI follows it: once accepted, a line under the stats reports the objects moved and what remains, refreshed every couple of seconds until the drain finishes or is cancelled. It keeps following while you look at other panes, and the footer reports when the drain finishes or fails, wherever you are. Press `x` on a backend to cancel its drain, whether in progress, drained or failed and whoever started it, which returns the backend to service unless it is cordoned; copies already moved stay moved. The key is only offered on a backend with a drain.
 
 The metadata database health is also shown persistently at the bottom of the sidebar (`db ok` green / `db DOWN` red), fetched at startup so it is visible from every section.
 

@@ -73,12 +73,12 @@ func (m *model) filesKeys() []keyHint {
 	}
 }
 
-// backendsKeys is the backends keymap. Cancel is listed only while the pane
-// is following a drain, so it cannot read as available with nothing to stop,
-// and C names whichever of cordon and uncordon the highlighted backend takes.
+// backendsKeys is the backends keymap. Cancel is listed only when the
+// highlighted backend has a drain, so it cannot read as available with nothing
+// to stop, and C names whichever of cordon and uncordon that backend takes.
 func (m *model) backendsKeys() []keyHint {
 	cordon := keyHint{key: "C", desc: "cordon the backend: stop new copies landing on it", label: "cordon"}
-	if m.selectedCordoned() {
+	if m.selectedFlagged(flagCordoned) {
 		cordon = keyHint{key: "C", desc: "uncordon the backend: let new copies land on it again", label: "uncordon"}
 	}
 	keys := []keyHint{hintMove,
@@ -88,7 +88,7 @@ func (m *model) backendsKeys() []keyHint {
 		{key: "R", desc: "reconcile metadata against the backend", label: "reconcile"},
 		{key: "Q", desc: "requeue the backend's dead-lettered cleanups"},
 	}
-	if m.backends.drain.backend != "" {
+	if m.selectedHasDrain() {
 		keys = append(keys, keyHint{key: "x", desc: "cancel the drain", label: "cancel drain"})
 	}
 	return append(keys, hintSort, hintReverse, hintReload, hintNavBack)
